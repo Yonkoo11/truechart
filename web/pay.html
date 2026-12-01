@@ -28,15 +28,15 @@ details{margin-top:30px;border-top:1px solid var(--line);padding-top:22px}summar
 .steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;list-style:none;padding:0;margin:0 0 40px}.steps li{border-top:3px solid var(--line);padding-top:12px;font:600 13px var(--mono);letter-spacing:.05em;text-transform:uppercase;color:var(--mute)}.steps li.on{border-top-color:var(--ink);color:var(--ink)}.steps li.done{border-top-color:var(--ok);color:var(--ok)}
 .state{display:flex;align-items:center;gap:16px;font:600 clamp(32px,4.2vw,56px)/1.05 var(--serif);letter-spacing:-.015em;margin:28px 0 8px}.state::before{content:"";width:18px;height:18px;border-radius:50%;border:3px solid var(--mute);flex:none}.state.paid::before{background:var(--ok);border-color:var(--ok)}.state.bad::before{background:var(--accent);border-color:var(--accent)}
 #who{font-size:15px;overflow-wrap:anywhere}
-.pv{position:sticky;top:96px}.pv .sl{margin-bottom:14px}
-.pvc{overflow:hidden;border-radius:18px}
-.pvs{padding:26px 28px 28px;background:var(--inset);background-image:repeating-linear-gradient(135deg,transparent 0 14px,var(--line) 14px 15px);border-bottom:1px solid var(--line)}
+.pv{position:sticky;top:96px;height:calc(100vh - 128px);min-height:560px;display:flex;flex-direction:column}.pv .sl{margin-bottom:14px}
+.pvc{overflow:hidden;border-radius:18px;flex:1;display:flex;flex-direction:column}
+.pvs{flex:1;display:flex;flex-direction:column;justify-content:space-between;padding:26px 28px 28px;background:var(--inset);background-image:repeating-linear-gradient(135deg,transparent 0 14px,var(--line) 14px 15px);border-bottom:1px solid var(--line)}
 .pv .who{display:flex;align-items:center;gap:14px}.pv .who .tile{width:56px;height:56px;border-radius:50%;background:var(--line);display:grid;place-items:center;font:600 16px var(--mono);color:var(--mute);object-fit:cover}.pv .who b{font:600 22px var(--serif)}.pv .who small{display:block;font:13px var(--mono);color:var(--mute)}
-.pv .vd{font:400 clamp(64px,7vw,104px)/.92 var(--serif);color:var(--mute);margin:28px 0 12px;letter-spacing:-.03em}.pv .vh{font:14px/1.5 var(--mono);color:var(--mute)}
+.pv .vd{font:400 clamp(64px,8vw,128px)/.92 var(--serif);color:var(--mute);margin:28px 0 12px;letter-spacing:-.03em}.pv .vd[data-v=Risky]{color:var(--bad)}.pv .vd[data-v=Thin]{color:var(--thin)}.pv .vd[data-v=Clear]{color:var(--ink)}.pv .vh{font:14px/1.5 var(--mono);color:var(--mute)}
 .pvp{margin-top:20px;padding:26px 28px;display:flex;align-items:baseline;gap:22px}.pvp b{font:600 clamp(56px,5vw,76px)/1 var(--serif);letter-spacing:-.03em}.pvp span{font:15px/1.5 var(--mono);color:var(--mute)}
 .pvb{padding:22px 26px 26px}
 .pv .note{border:1px dashed var(--mute);background:var(--inset);border-radius:12px;padding:18px 20px;margin:0;color:var(--mute)}.pv .note .lab{font:600 11px/1.5 var(--mono);letter-spacing:.05em;text-transform:uppercase}.pv .note p{color:var(--ink);font-size:19px;margin:8px 0 0;overflow-wrap:anywhere}.pv .note .nl{display:flex;gap:16px;font:14px var(--mono);text-decoration:underline;text-underline-offset:3px;margin-top:12px;flex-wrap:wrap}.pv .empty{color:var(--mute);font:14px var(--mono);margin-top:8px}
-@media (max-width:960px){main.two{display:block;padding:36px 20px 0}.pl{padding:28px 22px 32px}.pv{position:static;margin-top:32px}}
+@media (max-width:960px){main.two{display:flex;flex-direction:column;padding:36px 20px 0;gap:28px}.pl{padding:28px 22px 32px}.pv{position:static;height:auto;min-height:0;order:-1}.pvs{padding:18px 20px}.pv .vd{font-size:56px;margin:14px 0 8px}.steps li{font-size:11px;letter-spacing:0}}
 [hidden]{display:none}
 </style>
 </head>
@@ -83,7 +83,7 @@ details{margin-top:30px;border-top:1px solid var(--line);padding-top:22px}summar
     <p class="note" id="hand">Sending USDC by hand: add the reference as an extra account on the transfer, or the payment cannot be matched to this order. This request expires in one hour.</p>
   </section>
   </div>
-  <aside class="pv" id="pv" aria-label="Preview of your note on the coin page"><div class="sl label">What your coin page will show</div><div class="card pvc"><div class="pvs"><div class="who"><span class="tile" id="pvt">?</span><div><b id="pvn">Your coin</b><small>Solana</small></div></div><div class="vd">Verdict</div><div class="vh">Set by our checks. Not by you, and not for sale.</div></div><div class="pvb"><div class="note"><div class="lab">Paid note · added by the creator's wallet · not part of the verdict</div><div id="pvb"><p class="empty">Your note appears here as you type.</p></div></div></div></div><div class="card pvp"><b>$11</b><span>in USDC, paid from your own wallet. No account, no email.</span></div></aside>
+  <aside class="pv" id="pv" aria-label="Preview of your note on the coin page"><div class="sl label">What your coin page will show</div><div class="card pvc"><div class="pvs"><div class="who"><span class="tile" id="pvt">?</span><div><b id="pvn">Your coin</b><small>Solana</small></div></div><div class="vd">Verdict</div><div class="vh">Set by our checks. Not by you, and not for sale.</div></div><div class="pvb"><div class="note"><div class="lab">Paid note · added by the creator's wallet · not part of the verdict</div><div id="pvb"><p class="empty">Your note appears here as you type.</p></div></div></div></div></aside>
 </main>
 <script src="/qrcode.js"></script>
 <script>
@@ -99,6 +99,8 @@ function preview(){
   if(ls.childNodes.length){b.append(ls);any=true}
   if(!any){const e=document.createElement("p");e.className="empty";e.textContent="Your note appears here as you type.";b.append(e)}}
 ["mint","twitter","website","telegram","image","description"].forEach(k=>$(k).addEventListener("input",preview));
+let mt=0;$("mint").addEventListener("input",()=>{clearTimeout(mt);const m=$("mint").value.trim(),vd=document.querySelector(".pv .vd");if(!vd)return;vd.textContent="Verdict";vd.removeAttribute("data-v");if(m.length<32||m.length>44)return;
+  mt=setTimeout(async()=>{try{const r=await fetch("/api/check/"+encodeURIComponent(m));if(!r.ok||$("mint").value.trim()!==m)return;const d=await r.json();if(!d.verdict)return;vd.textContent=d.verdict==="Clear"?"No flags":d.verdict;vd.dataset.v=d.verdict;const s=d.detail&&d.detail.symbol;if(s){$("pvn").textContent=s}}catch(_){}},600)});
 $("f").addEventListener("submit",async e=>{
   e.preventDefault();$("err").textContent="";$("go").disabled=true;
   const fields={};IDS.forEach(k=>{const v=$(k).value.trim();if(v)fields[k]=v});

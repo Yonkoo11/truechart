@@ -27,7 +27,7 @@
 .figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:48px;border-top:2px solid var(--ink)}
 .fig{padding:32px 24px 8px 0}.fig+.fig{padding-left:28px;border-left:1px solid var(--line)}
 .fig b{display:block;font:600 clamp(56px,7.6vw,116px)/.95 var(--serif);letter-spacing:-.03em}
-.fig.bad b{color:var(--bad)}.fig span{display:block;font:15px/1.45 var(--mono);color:var(--mute);margin-top:16px;max-width:17em}
+.fig span{display:block;font:15px/1.45 var(--mono);color:var(--mute);margin-top:16px;max-width:17em}
 .tw{display:grid;grid-template-columns:1.2fr 1fr;gap:64px;margin-top:72px;align-items:start}
 .test p{font:400 clamp(22px,2.2vw,28px)/1.35 var(--serif);max-width:none;margin:0}.test small{display:block;font:15px/1.6 var(--mono);color:var(--mute);margin-top:16px}
 .dash.rug b{display:block;font:600 12px var(--mono);letter-spacing:.06em;text-transform:uppercase;margin-bottom:10px}.dash.rug p{color:var(--ink);font-size:24px;line-height:1.3;margin:0}.dash.rug small{display:block;font:14px/1.6 var(--mono);margin-top:12px}
@@ -45,11 +45,12 @@
 
 <section class="inv sec" id="tests"><div class="wrap">
 <h2 class="h2">What our own tests found</h2>
+<p class="lede" style="margin-top:18px">We tested our rules on real coins. One check beat chance. Our No flags label did not hold up, which is why it stays quiet on the page.</p>
 <div class="figs" aria-label="Test figures">
 <div class="fig"><b>1,072</b><span>coins re-read a day later</span></div>
-<div class="fig"><b>3.8%</b><span>base rate we had to beat</span></div>
 <div class="fig"><b>4</b><span>cases where only the hollow-volume check beat it</span></div>
-<div class="fig bad"><b>69%</b><span>of our 16 No flags coins were "bad"</span></div>
+<div class="fig"><b>3.8%</b><span>base rate we had to beat</span></div>
+<div class="fig"><b>69%</b><span>of our 16 No flags coins were "bad"</span></div>
 </div>
 <div class="tw"><div class="test"><p>Price collapse: On 1,072 coins re-read a day later, only the hollow-volume check beat the base rate (3.8%), on 4 cases.</p><small>Concentration and few-holders fell below the base rate. Our Clear was 69% "bad" on 16 coins. That label measures price and pool collapse, which popular coins suffer most. It is not a rug label.</small></div>
 <div class="dash rug"><b>Not read yet</b><p>Rug test: Running now, pre-registered before any outcome</p><small>A rug is the top 10 holders' balances falling 50%+ or the pool losing 90%+, 24 hours on. Results will be added here when it finishes.</small></div>
