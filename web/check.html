@@ -18,16 +18,35 @@ main{max-width:760px;width:100%;margin:0 auto;padding:40px 24px 64px}
 #hero p{color:var(--mute);font-size:16px;margin-top:12px}
 .home header form{display:none}.home main{padding-top:28px}
 .hint{color:var(--mute);font-size:22px;max-width:26em;margin-top:4vh}
-.who{font:14px var(--mono);color:var(--mute);word-break:break-all}.who b{color:var(--ink);font-size:18px}
-.verdict.Clear{font-size:34px;font-weight:500;color:var(--mute);margin:20px 0 6px}.cant{margin:0 0 22px;padding:14px 16px;border:1px solid var(--line,#d8d3c4);font-size:15px;line-height:1.5;max-width:46ch}.cant b{display:block;font:12px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin-bottom:6px}.verdict{margin:24px 0 8px;font-size:84px;line-height:1;font-weight:600;letter-spacing:-.02em}
-.watch{font:13px var(--mono);color:var(--mute);margin:0 0 18px;max-width:46ch}.Risky{color:var(--bad)}.Thin{color:var(--thin)}.Clear{color:var(--ink)}.Unverified,.Unread{color:var(--mute)}
-.sentence{font-size:22px;max-width:30em}
-.facts{margin-top:28px;border-top:1px solid var(--line)}
-.row{display:grid;grid-template-columns:170px 1fr;gap:16px;align-items:baseline;padding:14px 0;border-bottom:1px solid var(--line)}
-.k{font:12px var(--mono);color:var(--mute);text-transform:uppercase;letter-spacing:.04em}
-.v{font-size:18px;overflow-wrap:anywhere}.v small{display:block;font:12px var(--mono);color:var(--mute);margin-top:3px}
-.v.flag{color:var(--bad)}
-.gap{margin-top:20px;font:13px var(--mono);color:var(--mute)}
+main.wide{max-width:1120px}
+.res{display:grid;grid-template-columns:340px minmax(0,1fr);gap:56px;align-items:start}
+.rail{position:sticky;top:24px;min-width:0}
+.id{display:flex;gap:14px;align-items:center}.id .nm{font:600 22px/1.2 var(--serif);display:block}
+.tile{display:inline-grid;place-items:center;border-radius:50%;background:var(--line);color:var(--mute);font:600 20px var(--mono);object-fit:cover;flex:none;width:64px;height:64px}
+.adr{font:13px var(--mono);color:var(--mute);overflow-wrap:anywhere;display:block;margin-top:2px}.adr b{color:var(--ink);font-weight:700}.chain{font:11px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+.verdict{margin:26px 0 8px;font-size:76px;line-height:1;font-weight:600;letter-spacing:-.02em}
+.verdict.Clear{font-size:76px;font-weight:500;color:var(--ink)}.verdict.Unverified{font-weight:400}
+.sentence{font-size:20px;max-width:30em}
+.strip{display:flex;gap:4px;margin:18px 0 0}.strip i{flex:1;height:10px;border-radius:2px;background:var(--ink)}
+.strip i.flag{background:var(--bad)}.v-Thin .strip i.flag{background:var(--thin)}.strip i.flag.t{background:var(--thin)}.strip i.unread{background:none;border:1px dashed var(--mute)}
+.lim{font:13px/1.5 var(--mono);color:var(--mute);margin-top:16px;border-left:2px solid var(--line);padding-left:12px}
+.same{font:13px/1.5 var(--mono);color:var(--ink);margin-top:14px}
+.when{font:12px var(--mono);color:var(--mute);margin-top:16px}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.share{background:none;border:1px solid var(--line);color:var(--mute);height:34px;padding:0 12px;font:12px var(--mono);border-radius:8px}
+.share:hover{color:var(--ink);border-color:var(--mute)}
+.watch{font:13px var(--mono);color:var(--mute);margin:0 0 28px;max-width:56ch}
+.grp{margin-bottom:34px}.grp h2{font:12px var(--mono);color:var(--mute);text-transform:uppercase;letter-spacing:.05em;font-weight:400;display:flex;justify-content:space-between;border-bottom:1px solid var(--ink);padding-bottom:6px}
+.row{display:grid;grid-template-columns:150px minmax(0,1fr) auto;gap:14px;align-items:baseline;padding:13px 0;border-bottom:1px solid var(--line)}
+.k{font:600 13px var(--mono)}
+.v{font-size:18px;overflow-wrap:anywhere}.v small{display:block;font:12px var(--mono);color:var(--mute);margin-top:2px}
+.src{font:10px var(--mono);letter-spacing:.06em;color:var(--mute);border:1px solid var(--line);border-radius:4px;padding:1px 5px;white-space:nowrap}
+.grp.f .v{color:var(--bad)}.grp.f .row.t .v{color:var(--thin)}.v-Thin .grp.f .v{color:var(--thin)}
+.grp.u .row{border-bottom-style:dashed}.grp.u .v,.grp.u .k{color:var(--mute)}.grp.u .v{font-style:italic}
+.gap{margin-top:20px;font:13px/1.5 var(--mono);color:var(--mute)}
+.note{border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:16px 18px;margin-top:34px;color:var(--mute)}
+.note .lab{font:11px/1.5 var(--mono);letter-spacing:.05em;text-transform:uppercase}.note p{color:var(--ink);max-width:36em;margin-top:8px;overflow-wrap:anywhere}
+.note .nl{display:flex;gap:14px;font:13px var(--mono);margin-top:10px}.note .nl a{text-underline-offset:3px}
 .list{margin-top:44px}.list h2{font:12px var(--mono);color:var(--mute);text-transform:uppercase;letter-spacing:.04em;font-weight:400;margin-bottom:8px}
 .li{display:grid;grid-template-columns:minmax(0,1fr) 150px 110px 80px;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--line);cursor:pointer;color:inherit;text-decoration:none}
 .li:hover{background:var(--panel)}.li b{font-size:17px}.li small{display:block;white-space:nowrap;font:12px var(--mono);color:var(--mute)}
@@ -35,10 +54,9 @@ main{max-width:760px;width:100%;margin:0 auto;padding:40px 24px 64px}
 .li .w{font-size:20px;font-weight:600}.li .w.Clear{font-size:16px;font-weight:400;color:var(--mute)}.li .n{font:13px var(--mono);text-align:right}.up,.dn{color:var(--mute)}
 .load{color:var(--mute);font:14px var(--mono);margin-top:24px}
 .err{color:var(--bad);font:14px var(--mono);margin-top:24px}
-@media (max-width:560px){.who .adr{display:none}.li{grid-template-columns:minmax(0,1fr) 104px 92px}.li .hide{display:none}header{padding:12px 16px}.mark{display:none}.home .mark{display:block}main{padding:28px 16px 48px}#hero{padding:8vh 16px 0}#hero h1{font-size:28px}.verdict{font-size:60px}.sentence{font-size:19px}.row{grid-template-columns:1fr;gap:4px}.hint{font-size:19px}}
-@media (prefers-reduced-motion:no-preference){.verdict,.sentence,.row{animation:in .25s var(--ease) both}@keyframes in{from{opacity:0;transform:translateY(4px)}}}
+@media (max-width:560px){.li{grid-template-columns:minmax(0,1fr) 104px 92px}.li .hide{display:none}header{padding:12px 16px}.mark{display:none}.home .mark{display:block}main{padding:28px 16px 48px}#hero{padding:8vh 16px 0}#hero h1{font-size:28px}.hint{font-size:19px}.res{grid-template-columns:1fr;gap:28px}.rail{position:static}.verdict,.verdict.Clear{font-size:60px}.sentence{font-size:19px}.row{grid-template-columns:minmax(0,1fr) auto;gap:2px 12px}.row .k{grid-column:1}.row .src{grid-row:1;grid-column:2}.row .v{grid-column:1/3}}
+@media (prefers-reduced-motion:no-preference){.verdict,.sentence{animation:in .25s var(--ease) both}@keyframes in{from{opacity:0;transform:translateY(4px)}}}
 [hidden]{display:none}
-.share{margin-top:14px;background:none;border:1px solid var(--line);color:var(--mute);height:34px;padding:0 12px;font:12px var(--mono);border-radius:8px}
 .top{margin-top:36px}.top h2{font:12px var(--mono);color:var(--mute);text-transform:uppercase;letter-spacing:.04em;font-weight:400;margin-bottom:8px}
 .th{display:grid;grid-template-columns:28px 1fr 56px;gap:12px;align-items:center;padding:9px 0;border-top:1px solid var(--line);font:13px var(--mono)}
 .th a{color:var(--ink);text-decoration:none}.th a:hover{text-decoration:underline}.th .bar{height:6px;background:var(--line);border-radius:3px;grid-column:2;position:relative}.th .bar i{position:absolute;inset:0 auto 0 0;background:var(--ink);border-radius:3px}.th .p{text-align:right}.th .r{color:var(--mute)}.th .lk{color:var(--warn,#c2410c);font-size:11px}
@@ -57,37 +75,58 @@ const $=id=>document.getElementById(id),out=$("out");const disp=v=>v==="Clear"?"
 function dock(home){document.body.classList.toggle("home",home);const f=$("f"),h=$("hero");if(home){h.append(f);if(!$("hp")){const p=el("p",null,"Solana or NEAR. You get a verdict from chain reads and market data. No flags means none of our checks fired; it is not a promise.");p.id="hp";h.append(p)}}else{$("hd").insertBefore(f,$("hd").querySelector("nav"));const p=$("hp");if(p)p.remove();const t=h.querySelector("h1");if(t)t.remove()}}
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const pct=n=>n==null?"unknown":(+n).toFixed(n<10?1:0)+"%";
-function row(k,v,sub,flag){const r=el("div","row");r.append(el("div","k",k));const d=el("div","v"+(flag?" flag":""),v);if(sub)d.append(el("small",null,sub));r.append(d);return r}
-function lead(d){
+function lead(d,n){
   const h=d.detail&&d.detail.holders;
   if(d.chain==="solana"&&d.verdict==="Risky"&&h&&h.top1_pct>=50)return "One wallet holds "+Math.round(h.top1_pct)+"% of the supply.";
-  if(d.verdict==="Clear"){const t=d.detail,n=checksRun(t),l=t.vendor&&t.vendor.liquidity_usd;return n+" checks ran ("+checkNames(t)+") and none raised a flag. That is not the same as safe."+(l>0?" The pool holds "+money(l)+".":"")}
+  if(d.verdict==="Clear"){const t=d.detail,l=t.vendor&&t.vendor.liquidity_usd;return n+" checks read and none raised a flag. That is not the same as safe."+(l>0?" The pool holds "+money(l)+".":"")}
   return d.why?d.why[0].toUpperCase()+d.why.slice(1)+".":"Not enough could be read to give a verdict."}
 const short=x=>x.replace(/\s*\([^)]*\)\s*$/,"").replace(/;.*$/,"");
+const SRC="CHAIN",MKT="MARKET";
+function rows(d){
+  const t=d.detail,fl=Object.fromEntries((t.flags||[]).map(f=>[f.code,short(f.evidence||"")||"flagged"])),R=[],used=new Set();
+  const add=(k,src,code,okv,oks,missing)=>{used.add(code);R.push(missing?{k,src,st:"unread",v:missing}:code in fl?{k,src,st:"flag",v:fl[code]}:{k,src,st:"clear",v:okv,sub:oks})};
+  if(d.chain!=="solana"){
+    (t.flags||[]).forEach(f=>{used.add(f.code);R.push({k:f.code.replace(/^N_/,"").replace("keys","full-access keys"),src:SRC,st:"flag",v:short(f.evidence||"")||"flagged"})});
+    if(!(t.flags||[]).length)R.push({k:"Full-access keys",src:SRC,st:"clear",v:String(t.full_access_keys)});
+    return R}
+  const r=t.reserves||{},v=t.vendor||{},h=t.holders,a=t.authorities,c=t.clusters,e=t.executable;
+  add("Authorities",SRC,"S_auth","Creator cannot print more or freeze wallets",null,a?null:"The token's authorities could not be read");
+  add("Token extensions",SRC,"S_ext","None that move, block or tax tokens",null,a?null:"Could not be read");
+  add("Concentration",SRC,"S_conc",h&&pct(h.top1_pct)+" held by the top wallet","pool excluded"+(h&&h.unknown_program_pct>=5?"; "+pct(h.unknown_program_pct)+" sits in a program-held wallet we could not identify (counted)":""),h?null:"Holders could not be read");
+  if("S_few" in fl){used.add("S_few");R.push({k:"Holders",src:SRC,st:"flag",tone:"t",v:h.holders_on_chain.toLocaleString()+" holders",sub:"fewer than 100"})}
+  else R.push(h?{k:"Holders",src:SRC,st:"clear",v:h.holders_on_chain.toLocaleString()+(h.truncated?"+":"")+" holders"}:{k:"Holders",src:SRC,st:"unread",v:"Could not be read"});
+  add("Same funder",SRC,"S_cluster","None found among the top "+(c&&c.of),c&&c.wallets_read+" wallets read",c?null:"Funders could not be traced");
+  const hasPool=r.sol_side!=null||v.liquidity_usd>0,psrc=r.sol_side!=null?SRC:MKT;
+  if("S_thin" in fl){used.add("S_thin");R.push({k:"Pool",src:psrc,st:"flag",tone:"t",v:fl.S_thin})}
+  else R.push(hasPool?{k:"Pool",src:psrc,st:"clear",v:r.sol_side!=null?r.sol_side.toFixed(2)+" SOL on "+t.market:money(v.liquidity_usd)+" liquidity",sub:r.sol_side!=null?null:"market-data figure; not checked on chain for "+(t.market||"this pool")}:{k:"Pool",src:MKT,st:"unread",v:"No pool depth could be read right now"});
+  add("Volume vs pool",MKT,"S_hollow","24h volume in line with the pool",null,v.volume24h!=null?null:"Market data was not available right now");
+  if(e)R.push({k:"Buy 0.5 SOL",src:"ESTIMATE",st:"clear",v:"moves the price "+e.price_impact_pct+"%"});
+  (t.flags||[]).forEach(f=>{if(!used.has(f.code))R.push({k:f.code.replace(/^[SN]_/,""),src:SRC,st:"flag",v:short(f.evidence||"")||"flagged"})});
+  return R}
+const addrEl=a=>{const s=el("span","adr");s.append(el("b",null,a.slice(0,4)),document.createTextNode(a.slice(4,-4)),el("b",null,a.slice(-4)));return s};
+const utc=()=>new Date().toISOString().slice(11,16)+" UTC";
+function tile(sym,src){const s=el("span","tile",(sym||"?").slice(0,2).toUpperCase());if(src){const im=new Image();im.alt="";im.className="tile";im.onload=()=>{if(im.naturalWidth>1)s.replaceWith(im)};im.src=src}return s}
 function show(d){
-  out.replaceChildren();const t=d.detail,sol=d.chain==="solana",f=el("div","facts");
-  out.append(el("p","who",(sol?"Solana":"NEAR")));out.firstChild.append(el("span","adr"," · "+d.address));
-  if(t.symbol)out.firstChild.prepend(el("b",null,t.symbol+"  "));
+  out.replaceChildren();out.classList.add("wide");const t=d.detail,sol=d.chain==="solana",R=rows(d),res=el("div","res v-"+d.verdict),rail=el("aside","rail"),main=el("div");
   document.title=(t.symbol?t.symbol+" · ":"")+(d.verdict==="Clear"?"no flags":d.verdict)+" · TrueChart";
-  out.append(el("div","verdict "+d.verdict,disp(d.verdict)),el("p","sentence",lead(d)));
-  if(d.liq_prev)out.append(el("p","watch","Liquidity fell from "+money(d.liq_prev.usd)+" to "+money(t.vendor.liquidity_usd)+" in the last "+(d.liq_prev.age_s<5400?Math.max(1,Math.round(d.liq_prev.age_s/60))+" minutes":Math.round(d.liq_prev.age_s/3600)+" hours")+". Not part of the verdict; a pool draining this fast is worth a look."));
-  else if(sol&&t.vendor&&t.vendor.liquidity_usd>0&&t.vendor.liquidity_usd<10000)out.append(el("p","watch","A pool this small moves a lot on any trade."));
-  if(sol&&d.verdict==="Clear"){const c=el("div","cant");c.append(el("b",null,"What this cannot see"),el("span",null,"Whether the pool's liquidity can be pulled, sell taxes or honeypots, who the creator is and what they launched before, and early buyers who did not share a funder."));out.append(c)}
-  const sh=el("button","share","Copy link");sh.onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(location.href).then(()=>{sh.textContent="Copied"},()=>{})};out.append(sh);
-  (t.flags||[]).filter(x=>x.code!=="S_few").forEach(x=>f.append(row(x.code.replace(/^[SN]_/,"").replace("auth","authority").replace("conc","concentration").replace("keys","keys"),short(x.evidence),null,true)));
-  if(sol){
-    const r=t.reserves,h=t.holders,a=t.authorities,e=t.executable;
-    if(r&&r.sol_side!=null)f.append(row("Pool",r.sol_side.toFixed(2)+" SOL on "+t.market));
-    else if(t.vendor&&t.vendor.liquidity_usd>0)f.append(row("Pool",money(t.vendor.liquidity_usd)+" liquidity","market-data figure; not checked on chain for "+(t.market||"this pool")));
-    else f.append(row("Pool","liquidity unknown","no pool depth could be read"));
-    if(e)f.append(row("Buy 0.5 SOL","moves the price "+e.price_impact_pct+"%","estimate"));
-    if(a)if(!(t.flags||[]).some(x=>x.code==="S_auth"))f.append(row("Authorities","Creator cannot print more or freeze wallets"));
-    if(h)f.append(row("Holders",h.holders_on_chain.toLocaleString()+(h.truncated?"+":""),"top wallet "+pct(h.top1_pct)+" of supply, pool excluded"+(h.unknown_program_pct>=5?"; "+pct(h.unknown_program_pct)+" sits in a program-held wallet we could not identify (counted)":""),(t.flags||[]).some(x=>x.code==="S_few")));
-    const c=t.clusters;if(c&&!c.clusters.some(x=>x.funder_busy===false&&x.tight))f.append(row("Same funder","none found among the top "+c.of,c.wallets_read+" wallets read"));
-  }else{
-    if(!(t.flags||[]).length)f.append(row("Full-access keys",String(t.full_access_keys)));
-  }
-  out.append(f);
+  const id=el("div","id"),nm=el("div"),tl=tile(t.symbol,null);nm.append(el("b","nm",t.symbol||"Unknown token"),addrEl(d.address),el("span","chain",sol?"Solana":"NEAR"));id.append(tl,nm);
+  const why=lead(d,R.filter(x=>x.st==="clear"&&x.src!=="ESTIMATE").length);rail.append(id,el("div","verdict "+d.verdict,disp(d.verdict)),el("p","sentence",why));
+  if(sol){const st=el("div","strip");st.setAttribute("role","img");st.setAttribute("aria-label",R.length+" checks: "+R.filter(x=>x.st==="clear").length+" clear, "+R.filter(x=>x.st==="flag").length+" flagged, "+R.filter(x=>x.st==="unread").length+" not read");R.filter(x=>x.src!=="ESTIMATE").forEach(x=>st.append(el("i",x.st+(x.tone?" "+x.tone:""))));rail.append(st)}
+  const un=R.filter(x=>x.st==="unread").map(x=>x.k.toLowerCase());
+  if(sol&&d.verdict==="Clear")rail.append(el("p","lim","Cannot see: whether the pool's liquidity can be pulled, sell taxes or honeypots, who the creator is and what they launched before, and early buyers who did not share a funder."));
+  else if(un.length)rail.append(el("p","lim","Could not read: "+un.join(", ")+"."));
+  const same=el("p","same");same.hidden=true;rail.append(same);
+  const when=utc();rail.append(el("p","when","Fetched "+when));
+  const bt=el("div","btns"),sh=el("button","share","Copy link"),tx=el("button","share","Copy as text");
+  const copy=(b,txt,label)=>{b.onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(txt()).then(()=>{b.textContent="Copied";setTimeout(()=>{b.textContent=label},1500)},()=>{})}};
+  copy(sh,()=>location.href,"Copy link");
+  copy(tx,()=>(t.symbol?t.symbol+" ":"")+d.address+"\n"+disp(d.verdict)+". "+why+(un.length?" Could not read: "+un.join(", ")+".":"")+"\nFetched "+when+" · "+location.href,"Copy as text");
+  bt.append(sh,tx);rail.append(bt);
+  if(d.liq_prev)main.append(el("p","watch","Liquidity fell from "+money(d.liq_prev.usd)+" to "+money(t.vendor.liquidity_usd)+" in the last "+(d.liq_prev.age_s<5400?Math.max(1,Math.round(d.liq_prev.age_s/60))+" minutes":Math.round(d.liq_prev.age_s/3600)+" hours")+". Not part of the verdict; a pool draining this fast is worth a look."));
+  else if(sol&&t.vendor&&t.vendor.liquidity_usd>0&&t.vendor.liquidity_usd<10000)main.append(el("p","watch","A pool this small moves a lot on any trade."));
+  [["Flagged","flag","f"],["Clear","clear","c"],["Not read","unread","u"]].forEach(([h,s,c])=>{const rs=R.filter(x=>x.st===s);if(!rs.length)return;
+    const g=el("section","grp "+c),hh=el("h2");hh.append(el("span",null,h),el("span",null,String(rs.length)));g.append(hh);
+    rs.forEach(x=>{const r=el("div","row"+(x.tone?" "+x.tone:""));r.append(el("div","k",x.k));const v=el("div","v",x.v);if(x.sub)v.append(el("small",null,x.sub));r.append(v,el("span","src",x.src));g.append(r)});main.append(g)});
   if(sol&&t.top_holders&&t.top_holders.length){const tp=el("section","top");tp.append(el("h2",null,"Biggest wallets (pool excluded; full bar = 10% of supply)"));
     const mx=10;
     const linked=new Set(((t.clusters&&t.clusters.clusters)||[]).filter(c=>!c.funder_busy).flatMap(c=>c.members||[]));
@@ -96,12 +135,24 @@ function show(d){
       const wc=el("div");wc.append(a);if(linked.has(x.wallet))wc.append(el("span","lk"," · same funder as the flagged group"));r.append(el("span","r",String(i+1)),wc,el("span","p",pct(x.pct)),el("span"),b);tp.append(r)});
     const rest=t.top_holders.slice(5).reduce((a,x)=>a+x.pct,0);tp.append(el("p","gap","Wallets 6 to 10 together: "+pct(rest)));
     const grp=((t.clusters&&t.clusters.clusters)||[]).filter(c=>!c.funder_busy&&c.tight),inGrp=grp.reduce((n,c)=>n+c.wallets,0),shown=t.top_holders.slice(0,5).filter(x=>linked.has(x.wallet)).length;
-    if(inGrp>shown)tp.append(el("p","gap",(inGrp-shown)+" more of the flagged wallets are not in this list of five."));out.append(tp)}
+    if(inGrp>shown)tp.append(el("p","gap",(inGrp-shown)+" more of the flagged wallets are not in this list of five."));main.append(tp)}
   const ni=(t.not_checked||[]);
-  out.append(el("p","gap",(d.verdict==="Clear"?"No flags means none of our checks fired. It is not a promise the coin is safe. ":"")+(ni.length?"Not checked: "+ni.join(", ")+". NEAR never gets Clear. ":"")+"Wallet, authority and funder facts are read from the chain; pool size and volume are market data. Funder and concentration flags are exploratory: exchanges, treasuries and staking contracts can look like clusters."));
-}
-const checkNames=t=>["authorities and token extensions","top-holder share","holder count"].concat(t.reserves&&t.reserves.sol_side!=null?["pool depth"]:[],t.clusters?["same funder"]:[],t.vendor&&t.vendor.volume24h!=null?["volume vs pool"]:[]).join(", ");
-const checksRun=t=>3+(t.reserves&&t.reserves.sol_side!=null?1:0)+(t.clusters?1:0)+(t.vendor&&t.vendor.volume24h!=null?1:0);
+  main.append(el("p","gap",(d.verdict==="Clear"?"No flags means none of our checks fired. It is not a promise the coin is safe. ":"")+(ni.length?"Not checked: "+ni.join(", ")+". NEAR never gets Clear. ":"")+"Wallet, authority and funder facts are read from the chain; pool size and volume are market data. Funder and concentration flags are exploratory: exchanges, treasuries and staking contracts can look like clusters."));
+  res.append(rail,main);out.append(res);
+  if(sol)extras(d,tl,same,main)}
+async function extras(d,tl,same,main){
+  const mine=location.pathname;
+  try{const L=(await (await fetch("/api/list")).json()).rows||[],me=L.find(x=>x.mint===d.address),sym=d.detail.symbol;
+    if(location.pathname!==mine)return;
+    if(me&&me.image)tl.replaceWith(tile(sym,me.image));
+    const o=sym?L.filter(x=>x.symbol===sym&&x.mint!==d.address).length:0;
+    if(o){same.textContent="Trending also lists "+o+" other coin"+(o>1?"s":"")+" named "+sym+". A name is not an identity: compare the bold ends of the address.";same.hidden=false}}catch(e){}
+  try{const r=await fetch("/api/profile/"+encodeURIComponent(d.address));if(!r.ok||location.pathname!==mine)return;const p=await r.json(),f=p.fields||{};
+    const n=el("section","note");n.append(el("div","lab","Paid note · "+(p.by_creator_wallet?"added by the creator's wallet":"added by a wallet we could not match to the creator")+" · not part of the verdict"));
+    if(f.description)n.append(el("p",null,f.description));
+    const ls=el("div","nl");[["twitter","X"],["website","Website"],["telegram","Telegram"]].forEach(([k,l])=>{if(/^https:\/\//.test(f[k]||"")){const a=el("a",null,l);a.href=f[k];a.target="_blank";a.rel="noopener noreferrer nofollow";ls.append(a)}});
+    if(ls.childNodes.length)n.append(ls);
+    if(n.childNodes.length>1){main.append(n)}}catch(e){}}
 const money=n=>n==null?"-":n>=1e6?"$"+(n/1e6).toPrecision(3)+"M":n>=1e3?"$"+(n/1e3).toPrecision(3)+"K":"$"+Math.round(n);
 const px=p=>p>=0.01?"$"+p.toFixed(4):p>=1e-6?"$"+p.toFixed(6).replace(/0+$/,""):"$"+p.toExponential(1);
 const ch=n=>{const e=el("span",n>0?"up":n<0?"dn":"",n==null?"-":(n>0?"+":"")+n.toFixed(1)+"%");return e};
@@ -118,7 +169,7 @@ async function loadList(){
     $("lh").textContent="Trending now · a blank means none of our checks raised a flag, not that the coin is safe";$("list").hidden=false}
   catch(e){}}
 async function run(a){
-  a=a.trim();if(!a)return;dock(false);history.replaceState(null,"","/coin/"+encodeURIComponent(a));
+  a=a.trim();if(!a)return;dock(false);out.classList.remove("wide");history.replaceState(null,"","/coin/"+encodeURIComponent(a));
   $("go").disabled=true;out.replaceChildren(el("p","load","Reading the chain… about 10 seconds."));
   try{const r=await fetch("/api/check/"+encodeURIComponent(a));const d=await r.json();
     if(!r.ok){out.replaceChildren(el("p","err",r.status===400?"That is not a Solana mint or a NEAR account.":r.status===429?"Too many checks from here. Try again later.":"The chain read failed. Try again."));}
