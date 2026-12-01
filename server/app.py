@@ -105,7 +105,7 @@ class H(BaseHTTPRequestHandler):
         p = self.path.split("?")[0]
         try:
             if p == "/api/list":
-                return self._send(200, demo_file("list") if DEMO else listing.LIST)
+                return self._send(200, dict(demo_file("list"), at=int(time.time())) if DEMO else listing.LIST)
             if p == "/api/price":
                 return self._send(200, {"usdc": orders.PRICE_USDC})
             if p.startswith("/api/orders/"):
