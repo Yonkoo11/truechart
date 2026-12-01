@@ -33,6 +33,7 @@ details{margin-top:30px;border-top:1px solid var(--line);padding-top:22px}summar
 .pvs{padding:26px 28px 28px;background:var(--inset);background-image:repeating-linear-gradient(135deg,transparent 0 14px,var(--line) 14px 15px);border-bottom:1px solid var(--line)}
 .pv .who{display:flex;align-items:center;gap:14px}.pv .who .tile{width:56px;height:56px;border-radius:50%;background:var(--line);display:grid;place-items:center;font:600 16px var(--mono);color:var(--mute);object-fit:cover}.pv .who b{font:600 22px var(--serif)}.pv .who small{display:block;font:13px var(--mono);color:var(--mute)}
 .pv .vd{font:400 clamp(64px,7vw,104px)/.92 var(--serif);color:var(--mute);margin:28px 0 12px;letter-spacing:-.03em}.pv .vh{font:14px/1.5 var(--mono);color:var(--mute)}
+.pvp{margin-top:20px;padding:26px 28px;display:flex;align-items:baseline;gap:22px}.pvp b{font:600 clamp(56px,5vw,76px)/1 var(--serif);letter-spacing:-.03em}.pvp span{font:15px/1.5 var(--mono);color:var(--mute)}
 .pvb{padding:22px 26px 26px}
 .pv .note{border:1px dashed var(--mute);background:var(--inset);border-radius:12px;padding:18px 20px;margin:0;color:var(--mute)}.pv .note .lab{font:600 11px/1.5 var(--mono);letter-spacing:.05em;text-transform:uppercase}.pv .note p{color:var(--ink);font-size:19px;margin:8px 0 0;overflow-wrap:anywhere}.pv .note .nl{display:flex;gap:16px;font:14px var(--mono);text-decoration:underline;text-underline-offset:3px;margin-top:12px;flex-wrap:wrap}.pv .empty{color:var(--mute);font:14px var(--mono);margin-top:8px}
 @media (max-width:960px){main.two{display:block;padding:36px 20px 0}.pl{padding:28px 22px 32px}.pv{position:static;margin-top:32px}}
@@ -82,7 +83,7 @@ details{margin-top:30px;border-top:1px solid var(--line);padding-top:22px}summar
     <p class="note" id="hand">Sending USDC by hand: add the reference as an extra account on the transfer, or the payment cannot be matched to this order. This request expires in one hour.</p>
   </section>
   </div>
-  <aside class="pv" id="pv" aria-label="Preview of your note on the coin page"><div class="sl label">What your coin page will show</div><div class="card pvc"><div class="pvs"><div class="who"><span class="tile" id="pvt">?</span><div><b id="pvn">Your coin</b><small>Solana</small></div></div><div class="vd">Verdict</div><div class="vh">Set by our checks. Not by you, and not for sale.</div></div><div class="pvb"><div class="note"><div class="lab">Paid note · added by the creator's wallet · not part of the verdict</div><div id="pvb"><p class="empty">Your note appears here as you type.</p></div></div></div></div></aside>
+  <aside class="pv" id="pv" aria-label="Preview of your note on the coin page"><div class="sl label">What your coin page will show</div><div class="card pvc"><div class="pvs"><div class="who"><span class="tile" id="pvt">?</span><div><b id="pvn">Your coin</b><small>Solana</small></div></div><div class="vd">Verdict</div><div class="vh">Set by our checks. Not by you, and not for sale.</div></div><div class="pvb"><div class="note"><div class="lab">Paid note · added by the creator's wallet · not part of the verdict</div><div id="pvb"><p class="empty">Your note appears here as you type.</p></div></div></div></div><div class="card pvp"><b>$11</b><span>in USDC, paid from your own wallet. No account, no email.</span></div></aside>
 </main>
 <script src="/qrcode.js"></script>
 <script>

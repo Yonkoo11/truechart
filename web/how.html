@@ -43,6 +43,19 @@
 <p class="lede">Our checks use chain reads plus market data for liquidity and volume. We do not sell verdicts and we do not rank by payment.</p>
 </div></section>
 
+<section class="inv sec" id="tests"><div class="wrap">
+<h2 class="h2">What our own tests found</h2>
+<div class="figs" aria-label="Test figures">
+<div class="fig"><b>1,072</b><span>coins re-read a day later</span></div>
+<div class="fig"><b>3.8%</b><span>base rate we had to beat</span></div>
+<div class="fig"><b>4</b><span>cases where only the hollow-volume check beat it</span></div>
+<div class="fig bad"><b>69%</b><span>of our 16 No flags coins were "bad"</span></div>
+</div>
+<div class="tw"><div class="test"><p>Price collapse: On 1,072 coins re-read a day later, only the hollow-volume check beat the base rate (3.8%), on 4 cases.</p><small>Concentration and few-holders fell below the base rate. Our Clear was 69% "bad" on 16 coins. That label measures price and pool collapse, which popular coins suffer most. It is not a rug label.</small></div>
+<div class="dash rug"><b>Not read yet</b><p>Rug test: Running now, pre-registered before any outcome</p><small>A rug is the top 10 holders' balances falling 50%+ or the pool losing 90%+, 24 hours on. Results will be added here when it finishes.</small></div>
+</div>
+</div></section>
+
 <section class="band sec s" id="rules"><div class="wrap">
 <div class="key"><span><i class="sw"></i>can make a coin Risky</span><span><i class="sw t"></i>can make a coin Thin</span><span>Pick a check to read its rule.</span></div>
 <div class="reading" id="cells" role="tablist" aria-label="The seven checks" style="--n:7">
@@ -66,19 +79,6 @@
 <div class="two">
 <div><h3>No flags</h3><p>(Shown as "Clear" in our data and test results below.) None of the checks above fired. That is all it says. It is not a promise the coin is safe, and the evidence below is why we keep it quiet on the page.</p></div>
 <div><h3>NEAR tokens</h3><p>For a NEAR token contract we read whether anyone still holds a full-access key and whether it exports mint or upgrade functions. The answer is Risky or Unverified, never Clear, because holders, pool depth and creator history are not checked yet.</p></div>
-</div>
-</div></section>
-
-<section class="inv sec" id="tests"><div class="wrap">
-<h2 class="h2">What our own tests found</h2>
-<div class="figs" aria-label="Test figures">
-<div class="fig"><b>1,072</b><span>coins re-read a day later</span></div>
-<div class="fig"><b>3.8%</b><span>base rate we had to beat</span></div>
-<div class="fig"><b>4</b><span>cases where only the hollow-volume check beat it</span></div>
-<div class="fig bad"><b>69%</b><span>of our 16 No flags coins were "bad"</span></div>
-</div>
-<div class="tw"><div class="test"><p>Price collapse: On 1,072 coins re-read a day later, only the hollow-volume check beat the base rate (3.8%), on 4 cases.</p><small>Concentration and few-holders fell below the base rate. Our Clear was 69% "bad" on 16 coins. That label measures price and pool collapse, which popular coins suffer most. It is not a rug label.</small></div>
-<div class="dash rug"><b>Not read yet</b><p>Rug test: Running now, pre-registered before any outcome</p><small>A rug is the top 10 holders' balances falling 50%+ or the pool losing 90%+, 24 hours on. Results will be added here when it finishes.</small></div>
 </div>
 </div></section>
 
