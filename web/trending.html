@@ -34,7 +34,7 @@
 <header id="hd"><a class="mark" href="/">TrueChart</a></header>
 <section class="band sec"><div class="wrap top"><div>
 <h1 class="h1">Trending now</h1>
-<p class="lede">The 20 trending Solana coins, each with our verdict. Prices from Solana Tracker; verdicts are ours. A blank means none of our checks raised a flag, not that the coin is safe. Risky: a rule fired that points to a possible rug. Thin: little real liquidity, so prices move easily.</p>
+<p class="lede">The 20 trending Solana coins, each with our verdict. Prices from Solana Tracker; verdicts are ours. No flags means none of our checks raised a flag, not that the coin is safe. Risky: a rule fired that points to a possible rug. Thin: little real liquidity, so prices move easily.</p>
 </div><div id="bdw"></div></div></section>
 <div class="wrap main">
 <aside class="card rail"><div class="label">Filter by verdict</div><div class="tabs" id="tabs" role="group" aria-label="Filter by verdict"></div></aside>
@@ -53,7 +53,7 @@ function draw(){
   v.forEach(r=>{const a=el("a","li");a.href="/coin/"+r.mint;
     const t=el("div","t"),i=el("div","av",(r.symbol||"?").slice(0,2).toUpperCase());if(r.image){const im=new Image();im.alt="";im.onload=()=>{if(im.naturalWidth>1)i.replaceWith(im)};im.src=r.image}
     const dup=v.filter(x=>x.symbol===r.symbol).length>1,ad=r.mint.slice(0,4)+"…"+r.mint.slice(-4);const nm=el("div");nm.append(el("b",null,r.symbol),el("small",null,r.name&&r.name!==r.symbol?(dup?ad+" · "+r.name:r.name):ad));t.append(i,nm);
-    const w=el("div","w "+r.verdict,r.verdict==="Clear"?"":r.verdict);if(r.why)w.append(el("small",null,r.why));
+    const w=el("div","w "+r.verdict,r.verdict==="Clear"?"No flags":r.verdict);if(r.why)w.append(el("small",null,r.why));
     const pr=el("div","n",r.liquidity>0?px(r.price):"no pool");if(r.liquidity>0)pr.append(el("small",null,money(r.liquidity)+" liq"));
     const h=el("div","n c hide",r.h24==null?"":(r.h24>0?"+":"")+r.h24.toFixed(1)+"%");
     a.append(t,w,pr,h);box.append(a)});

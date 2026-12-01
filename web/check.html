@@ -128,7 +128,7 @@ function lead(d,n){
   const h=d.detail&&d.detail.holders;
   if(d.chain==="solana"&&d.verdict==="Risky"&&h&&h.top1_pct>=50)return "One wallet holds "+Math.round(h.top1_pct)+"% of the supply.";
   if(d.verdict==="Clear"){const t=d.detail,l=t.vendor&&t.vendor.liquidity_usd;return n+" checks read and none raised a flag. That is not the same as safe."+(l>0?" The pool holds "+money(l)+".":"")}
-  return d.why?d.why[0].toUpperCase()+d.why.slice(1)+".":"Not enough could be read to give a verdict."}
+  return d.why?d.why.split(/;\s*/).map(x=>x[0].toUpperCase()+x.slice(1)).join(". ")+".":"Not enough could be read to give a verdict."}
 const short=x=>x.replace(/\s*\([^)]*\)\s*$/,"").replace(/;.*$/,"");
 const SRC="CHAIN",MKT="MARKET";
 function rows(d){
@@ -254,20 +254,13 @@ function board(rows){const old=$("hw");if(old)old.remove();
   const h1=document.querySelector("#hero h1");if(h1)h1.textContent=rk?rk+" of today's "+rows.length+" trending coins "+(rk===1?"is":"are")+" Risky.":"None of today's "+rows.length+" trending coins is Risky.";
   const cp=el("p","bc");cp.id="bc";
   if(hot){const a=el("a",null,hot+" of the "+rk+" Risky coins");a.href="/trending";cp.append(a,document.createTextNode(" "+(hot===1?"is":"are")+" up 100% or more in 24 hours. "))}
-  cp.append(document.createTextNode((th?th+" Thin. ":"")+(un?un+" Unverified. ":"")+nf+" raised no flag, which is not the same as safe."));
+  cp.append(document.createTextNode((th?th+" Thin. ":"")+(un?un+" Unverified. ":"")+nf+" raised no flag, which is not the same as safe. "));const all=el("a",null,"See all "+rows.length+" with prices and liquidity");all.href="/trending";cp.append(all);
   const hw=el("div");hw.id="hw";hw.append(bd);$("hero").classList.add("split");$("hero").append(hw,cp);
 }
 async function loadList(){
   try{const d=await (await fetch("/api/list")).json();if(!d.rows.length){$("lh").textContent="Trending list is loading, back in a minute";$("list").hidden=false;return}
-    const box=$("rows");box.replaceChildren();board(d.rows);
-    d.rows.forEach(r=>{const a=el("a","li");a.href="/coin/"+r.mint;
-      const t=el("div","t"),i=el("div","av",(r.symbol||"?").slice(0,2).toUpperCase());if(r.image){const im=new Image();im.alt="";im.onload=()=>{if(im.naturalWidth>1)i.replaceWith(im)};im.src=r.image}
-      const nm=el("div");const dup=d.rows.filter(x=>x.symbol===r.symbol).length>1,ad=r.mint.slice(0,4)+"…"+r.mint.slice(-4);nm.append(el("b",null,r.symbol),el("small",null,r.name&&r.name!==r.symbol?(dup?ad+" · "+r.name:r.name):ad));t.append(i,nm);
-      const w=el("div","w "+r.verdict,r.verdict==="Clear"?"":r.verdict);if(r.why)w.append(el("small",null,r.why));
-      const pr=el("div","n",r.liquidity>0?px(r.price):"no pool");if(r.liquidity>0)pr.append(el("small",null,money(r.liquidity)+" liq"));
-      const h=el("div","n hide");if(r.h24!=null)h.append(ch(r.h24));
-      a.append(t,w,pr,h);a.addEventListener("click",e=>{e.preventDefault();$("a").value=r.mint;run(r.mint)});box.append(a)});
-    $("lh").textContent="Trending now · a blank means none of our checks raised a flag, not that the coin is safe";$("list").hidden=false}
+    board(d.rows);
+    $("list").hidden=true}
   catch(e){}}
 const NAMES=["Authorities","Token extensions","Concentration","Holders","Same funder","Pool","Volume vs pool"];
 const cells=(txt)=>{const rd=el("div","reading");rd.style.setProperty("--n",NAMES.length);NAMES.forEach(n=>{const x=el("div","rc unread");x.append(el("b",null,n),el("span",null,txt));rd.append(x)});return rd};

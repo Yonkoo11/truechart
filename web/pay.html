@@ -83,7 +83,7 @@ details{margin-top:30px;border-top:1px solid var(--line);padding-top:22px}summar
     <p class="note" id="hand">Sending USDC by hand: add the reference as an extra account on the transfer, or the payment cannot be matched to this order. This request expires in one hour.</p>
   </section>
   </div>
-  <aside class="pv" id="pv" aria-label="Preview of your note on the coin page"><div class="sl label">What your coin page will show</div><div class="card pvc"><div class="pvs"><div class="who"><span class="tile" id="pvt">?</span><div><b id="pvn">Your coin</b><small>Solana</small></div></div><div class="vd">Verdict</div><div class="vh">Set by our checks. Not by you, and not for sale.</div></div><div class="pvb"><div class="note"><div class="lab">Paid note · added by the creator's wallet · not part of the verdict</div><div id="pvb"><p class="empty">Your note appears here as you type.</p></div></div></div></div></aside>
+  <aside class="pv" id="pv" aria-label="Preview of your note on the coin page"><div class="sl label">What your coin page will show</div><div class="card pvc"><div class="pvs"><div class="who"><span class="tile" id="pvt">?</span><div><b id="pvn">Example</b><small>Solana</small></div></div><div class="vd" data-v="Risky">Risky</div><div class="vh"><span id="smp">Sample verdict. Your coin's real one appears when you paste its address. </span>Set by our checks. Not by you, and not for sale.</div></div><div class="pvb"><div class="note"><div class="lab">Paid note · added by the creator's wallet · not part of the verdict</div><div id="pvb"><p class="empty">Your note appears here as you type.</p></div></div></div></div></aside>
 </main>
 <script src="/qrcode.js"></script>
 <script>
@@ -92,15 +92,15 @@ const $=id=>document.getElementById(id);
 const IDS=["twitter","website","telegram","image","description"];
 function preview(){
   const b=$("pvb");b.replaceChildren();const d=$("description").value.trim(),im=$("image").value.trim(),m=$("mint").value.trim();
-  $("pvn").textContent=m?m.slice(0,4)+"…"+m.slice(-4):"Your coin";
+  $("pvn").textContent=m?m.slice(0,4)+"…"+m.slice(-4):"Example";
   if(/^https:\/\//.test(im)){const g=new Image();g.alt="";g.referrerPolicy="no-referrer";g.className="tile";g.onload=()=>{const t=$("pvt");if(t)t.replaceWith(g);g.id="pvt"};g.src=im}
   let any=false;if(d){const q=document.createElement("p");q.textContent=d;b.append(q);any=true}
   const ls=document.createElement("div");ls.className="nl";[["twitter","X"],["website","Website"],["telegram","Telegram"]].forEach(([k,l])=>{if(/^https:\/\//.test($(k).value.trim())){const s=document.createElement("span");s.textContent=l;ls.append(s)}});
   if(ls.childNodes.length){b.append(ls);any=true}
   if(!any){const e=document.createElement("p");e.className="empty";e.textContent="Your note appears here as you type.";b.append(e)}}
 ["mint","twitter","website","telegram","image","description"].forEach(k=>$(k).addEventListener("input",preview));
-let mt=0;$("mint").addEventListener("input",()=>{clearTimeout(mt);const m=$("mint").value.trim(),vd=document.querySelector(".pv .vd");if(!vd)return;vd.textContent="Verdict";vd.removeAttribute("data-v");if(m.length<32||m.length>44)return;
-  mt=setTimeout(async()=>{try{const r=await fetch("/api/check/"+encodeURIComponent(m));if(!r.ok||$("mint").value.trim()!==m)return;const d=await r.json();if(!d.verdict)return;vd.textContent=d.verdict==="Clear"?"No flags":d.verdict;vd.dataset.v=d.verdict;const s=d.detail&&d.detail.symbol;if(s){$("pvn").textContent=s}}catch(_){}},600)});
+let mt=0;$("mint").addEventListener("input",()=>{clearTimeout(mt);const m=$("mint").value.trim(),vd=document.querySelector(".pv .vd");if(!vd)return;const sm=$("smp");vd.textContent="Risky";vd.dataset.v="Risky";if(sm)sm.hidden=false;$("pvn").textContent=m?m.slice(0,4)+"…"+m.slice(-4):"Example";if(m.length<32||m.length>44)return;
+  mt=setTimeout(async()=>{try{const r=await fetch("/api/check/"+encodeURIComponent(m));if(!r.ok||$("mint").value.trim()!==m)return;const d=await r.json();if(!d.verdict)return;vd.textContent=d.verdict==="Clear"?"No flags":d.verdict;vd.dataset.v=d.verdict;if(sm)sm.hidden=true;const s=d.detail&&d.detail.symbol;if(s){$("pvn").textContent=s}}catch(_){}},600)});
 $("f").addEventListener("submit",async e=>{
   e.preventDefault();$("err").textContent="";$("go").disabled=true;
   const fields={};IDS.forEach(k=>{const v=$(k).value.trim();if(v)fields[k]=v});
