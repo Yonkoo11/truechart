@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>How it works · TrueChart</title>
+<meta name="description" content="What TrueChart checks on a coin, the exact rules behind Risky, Thin and No flags, and what our own back-test found.">
+<link rel="icon" href="data:,"><link rel="stylesheet" href="/site.css">
+</head>
+<body>
+<header id="hd"><a class="mark" href="/">TrueChart</a></header>
+<div class="page">
+<h1>One word per coin, and the rules behind it.</h1>
+<p class="lede">Our checks use chain reads plus market data for liquidity and volume. We do not sell verdicts and we do not rank by payment.</p>
+
+<h2>Risky: any one of these</h2>
+<div class="tbl">
+<div class="tr"><b>Authority</b><span>The mint or freeze authority is still set<small>The creator can print more supply or freeze your tokens.</small></span></div>
+<div class="tr"><b>Token extension</b><span>A token-program extension can move, block or tax tokens<small>For example a permanent delegate, a transfer hook, a pause switch, accounts that start frozen, or a fee of 10% or more. Not part of our pre-registered test; added later.</small></span></div>
+<div class="tr"><b>Concentration</b><span>The top 10 wallets hold more than 50%<small>The pool and the vault wallets of known pool programs are left out. Other program-held wallets stay counted and are shown.</small></span></div>
+<div class="tr"><b>Hollow volume</b><span>24h volume is over 50 times a pool under $50K<small>Volume from the vendor, Solana Tracker. Churn at that ratio is rarely real demand.</small></span></div>
+<div class="tr"><b>Same funder</b><span>5+ top holders, or 10%+ of supply, funded by one wallet within 10 minutes<small>Found by following the SOL back through the same transaction. Busy exchange-like funders are ignored. Exploratory.</small></span></div>
+</div>
+
+<h2>Thin: no red flag, but little to stand on</h2>
+<div class="tbl">
+<div class="tr"><b>Shallow pool</b><span>Under 1 real SOL in the pool</span></div>
+<div class="tr"><b>Few holders</b><span>Fewer than 100 holders</span></div>
+</div>
+
+<h2>No flags</h2>
+<p>(Shown as "Clear" in our data and test results below.) None of the checks above fired. That is all it says. It is not a promise the coin is safe, and the evidence below is why we keep it quiet on the page.</p>
+
+<h2>NEAR tokens</h2>
+<p>For a NEAR token contract we read whether anyone still holds a full-access key and whether it exports mint or upgrade functions. The answer is Risky or Unverified, never Clear, because holders, pool depth and creator history are not checked yet.</p>
+
+<h2>What our own tests found</h2>
+<div class="tbl">
+<div class="tr"><b>Price collapse</b><span>On 1,072 coins re-read a day later, only the hollow-volume check beat the base rate (3.8%), on 4 cases.<small>Concentration and few-holders fell below the base rate. Our Clear was 69% "bad" on 16 coins. That label measures price and pool collapse, which popular coins suffer most. It is not a rug label.</small></span></div>
+<div class="tr"><b>Rug test</b><span>Running now, pre-registered before any outcome<small>A rug is the top 10 holders' balances falling 50%+ or the pool losing 90%+, 24 hours on. Results will be added here when it finishes.</small></span></div>
+</div>
+
+<h2>What is not checked</h2>
+<ul>
+<li>Whether the team will sell later, or whether the story is true.</li>
+<li>Rugs that unfold over days rather than hours.</li>
+<li>Exchange and treasury wallets can look like clusters. We say so wherever a cluster flag shows.</li>
+</ul>
+<a class="cta" href="/">Check a coin</a>
+</div>
+<footer id="ft"></footer>
+<script src="/site.js"></script>
+</body>
+</html>

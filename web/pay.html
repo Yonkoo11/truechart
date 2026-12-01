@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TrueChart</title>
+<link rel="icon" href="data:,"><link rel="stylesheet" href="/site.css">
+<style>
+:root{--bg:#f6f3ec;--panel:#fffdf8;--ink:#1b1a17;--mute:#6d6a60;--line:#dcd7c9;--accent:#b3360c;--ok:#2f6b3a;
+  --serif:"Iowan Old Style","Charter","Georgia",serif;--mono:ui-monospace,"SF Mono","Menlo",monospace}
+@media (prefers-color-scheme:dark){:root{--bg:#14130f;--panel:#1c1b16;--ink:#efebe0;--mute:#9b9788;--line:#34312a;--accent:#ff8a5c;--ok:#7bc48a}}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.45 var(--serif);min-height:100vh}
+header{padding:16px 24px;border-bottom:1px solid var(--line)}.mark{font:600 15px var(--mono)}
+main{max-width:620px;margin:0 auto;padding:40px 24px 64px}
+h1{font-size:34px;line-height:1.1;font-weight:600}
+.sub{color:var(--mute);margin:8px 0 28px}
+label{display:block;font:12px var(--mono);color:var(--mute);text-transform:uppercase;letter-spacing:.04em;margin:18px 0 6px}
+input,textarea{width:100%;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:11px 14px;font:14px var(--mono);color:var(--ink)}
+input:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:1px}
+textarea{min-height:84px;resize:vertical}
+button,.btn{margin-top:24px;display:inline-block;background:var(--ink);color:var(--bg);border:0;border-radius:10px;padding:13px 20px;font:600 15px var(--serif);cursor:pointer;text-decoration:none}
+button:disabled{opacity:.5;cursor:default}
+.err{color:var(--accent);font:13px var(--mono);margin-top:14px;min-height:1.2em}
+.box{border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:18px;margin-top:8px}
+.box dl{display:grid;grid-template-columns:110px 1fr;gap:10px 12px;font:13px var(--mono)}
+.box dt{color:var(--mute)}.box dd{word-break:break-all}
+.qr{margin-top:20px;display:inline-block;background:#fff;border-radius:10px;padding:10px;line-height:0}.qr svg{width:220px;height:220px}
+details{margin-top:22px}summary{cursor:pointer;font:600 15px var(--serif)}details .sub{margin-top:10px}
+.state{font-size:26px;font-weight:600;margin:20px 0 4px}.paid{color:var(--ok)}.wait{color:var(--mute)}.bad{color:var(--accent)}
+.note{font:12px var(--mono);color:var(--mute);margin-top:22px}
+[hidden]{display:none}
+</style>
+</head>
+<body>
+<header id="hd"><a class="mark" href="/">TrueChart</a></header>
+<main>
+  <section id="form">
+    <h1>Update your coin's info</h1>
+    <p class="sub">$<span id="price">11</span> in USDC, paid from your own wallet. No account, no email.</p>
+    <form id="f" autocomplete="off">
+      <label for="mint">Token address</label><input id="mint" required spellcheck="false" placeholder="Paste the mint address">
+      <label for="twitter">X link</label><input id="twitter" placeholder="https://x.com/yourcoin">
+      <label for="website">Website</label><input id="website" placeholder="https://">
+      <label for="telegram">Telegram</label><input id="telegram" placeholder="https://t.me/yourcoin">
+      <label for="image">Image link</label><input id="image" placeholder="https://">
+      <label for="description">Description (280 characters)</label><textarea id="description" maxlength="280"></textarea>
+      <button id="go" type="submit">Get payment request</button>
+      <p class="err" id="err" role="alert"></p>
+    </form>
+  </section>
+  <section id="pay" hidden>
+    <h1 id="h1pay">Pay <span id="amt"></span> USDC</h1>
+    <p class="sub" id="subpay">Open the request in a wallet that supports Solana Pay, or send it by hand with the details below. Your update goes live once the payment is final on chain.</p>
+    <div id="usdc">
+    <a class="btn" id="open" href="#">Open in wallet</a>
+    <div><div class="qr" id="qr" role="img" aria-label="QR code for the payment request: scan with a Solana Pay wallet"></div></div>
+    <div class="box"><dl>
+      <dt>To</dt><dd id="to"></dd><dt>Amount</dt><dd id="am2"></dd><dt>Token</dt><dd>USDC (Solana)</dd><dt>Reference</dt><dd id="ref"></dd>
+    </dl></div>
+    </div>
+    <details id="zec"><summary>Pay with Zcash (ZEC) instead</summary>
+      <p class="sub" id="zexp">We swap it to USDC for you through NEAR Intents. Enter a Zcash address for refunds; if the swap fails, your ZEC goes back there. The deposit address and our receiving wallet are public on chain.</p>
+      <div id="zform"><label for="refund">Refund address</label><input id="refund" spellcheck="false" placeholder="t1… or u1…">
+        <button id="zgo" type="button">Get ZEC deposit address</button><p class="err" id="zerr" role="alert"></p></div>
+      <div id="zinfo" hidden><div class="qr" id="zqr" role="img" aria-label="QR code for the Zcash deposit"></div>
+        <div class="box"><dl><dt>Send</dt><dd id="zamt"></dd><dt>To</dt><dd id="zaddr"></dd><dt>Valid until</dt><dd id="zuntil"></dd></dl></div>
+        <p class="note">Send at least <span id="zmin"></span> ZEC. Anything above the amount shown is refunded after the swap. Delivery takes a few minutes after your transfer confirms.</p></div>
+    </details>
+    <p class="state wait" id="state">Waiting for payment…</p>
+    <p class="note" id="who"></p>
+    <p class="note" id="hand">Sending USDC by hand: add the reference as an extra account on the transfer, or the payment cannot be matched to this order. This request expires in one hour.</p>
+  </section>
+</main>
+<script src="/qrcode.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const IDS=["twitter","website","telegram","image","description"];
+$("f").addEventListener("submit",async e=>{
+  e.preventDefault();$("err").textContent="";$("go").disabled=true;
+  const fields={};IDS.forEach(k=>{const v=$(k).value.trim();if(v)fields[k]=v});
+  try{
+    const r=await fetch("/api/orders",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({mint:$("mint").value.trim(),fields})});
+    const o=await r.json();if(!r.ok)throw new Error(o.error||"something went wrong");
+    show(o);
+  }catch(x){$("err").textContent=x.message;$("go").disabled=false}
+});
+function showSwap(w){
+  $("zform").hidden=true;$("zinfo").hidden=false;$("zec").open=true;$("usdc").hidden=$("hand").hidden=true;$("subpay").hidden=$("zexp").hidden=true;$("h1pay").textContent="Pay "+w.send_zec+" ZEC";
+  $("zamt").textContent=w.send_zec+" ZEC";$("zaddr").textContent=w.deposit_address;$("zmin").textContent=w.min_zec;
+  $("zuntil").textContent=new Date(w.deadline*1000).toLocaleString();
+  $("zqr").innerHTML=new QRCode({content:w.zcash_uri,padding:0,width:220,height:220,join:true,ecl:"L",color:"#000",background:"#fff"}).svg();
+}
+$("zgo").addEventListener("click",async()=>{
+  $("zerr").textContent="";$("zgo").disabled=true;
+  try{
+    const r=await fetch("/api/orders/"+location.hash.slice(1)+"/zec",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({refund_to:$("refund").value.trim()})});
+    const o=await r.json();if(!r.ok)throw new Error(o.error||"something went wrong");
+    showSwap(o.swap);
+  }catch(x){$("zerr").textContent=x.message;$("zgo").disabled=false}
+});
+function show(o){
+  $("form").hidden=true;$("pay").hidden=false;
+  $("amt").textContent=$("am2").textContent=o.amount_usdc;$("to").textContent=o.recipient;$("ref").textContent=o.reference;$("open").href=o.pay_url;$("qr").innerHTML=new QRCode({content:o.pay_url,padding:0,width:220,height:220,join:true,ecl:"L",color:"#000",background:"#fff"}).svg();
+  history.replaceState(null,"","#"+o.id);if(o.swap)showSwap(o.swap);poll(o.id);
+}
+async function poll(id){
+  try{
+    const o=await (await fetch("/api/orders/"+id)).json();
+    if(o.status==="paid"){$("state").textContent="Paid. Your update is live.";$("state").className="state paid";
+      $("who").textContent=o.payer?"Set by wallet "+o.payer+".":"Paid in ZEC through the swap.";return}
+    if(o.swap&&(o.swap.state==="REFUNDED"||o.swap.state==="FAILED"))$("who").textContent="The ZEC swap was "+o.swap.state.toLowerCase()+"; your ZEC goes back to your refund address.";
+    if(o.status==="expired"){$("state").textContent="This request expired. Nothing was charged.";$("state").className="state bad";return}
+  }catch(_){}
+  setTimeout(()=>poll(id),4000);
+}
+fetch("/api/price").then(r=>r.json()).then(p=>$("price").textContent=p.usdc).catch(()=>{});
+if(location.hash.length>4){fetch("/api/orders/"+location.hash.slice(1)).then(r=>r.ok?r.json():null).then(o=>o&&o.status&&show(o))}
+</script>
+<footer id="ft"></footer>
+<script src="/site.js"></script>
+</body>
+</html>
