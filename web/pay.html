@@ -102,15 +102,16 @@ function step(n){[...$("steps").children].forEach((li,i)=>{li.className=i+1<n?"d
 function show(o){
   $("form").hidden=true;$("pay").hidden=false;step(2);
   $("amt").textContent=$("am2").textContent=o.amount_usdc;$("to").textContent=o.recipient;$("ref").textContent=o.reference;$("open").href=o.pay_url;qr("qr",new QRCode({content:o.pay_url,padding:0,width:220,height:220,join:true,ecl:"L",color:"#000",background:"#fff"}).svg());
-  history.replaceState(null,"","#"+o.id);if(o.swap)showSwap(o.swap);poll(o.id);
+  history.replaceState(null,"","#"+o.id);$("again").hidden=true;if(o.swap)showSwap(o.swap);poll(o.id);
 }
+function done(h){$("h1pay").textContent=h;$("usdc").hidden=$("zec").hidden=$("hand").hidden=$("subpay").hidden=true}
 async function poll(id){
   try{
     const o=await (await fetch("/api/orders/"+id)).json();
-    if(o.status==="paid"){$("state").textContent="Paid. Your update is live.";$("state").className="state paid";step(4);
+    if(o.status==="paid"){done("Payment received");$("state").textContent="Paid. Your update is live.";$("state").className="state paid";step(4);
       $("who").textContent=o.payer?"Set by wallet "+o.payer+".":"Paid in ZEC through the swap.";return}
-    if(o.swap&&(o.swap.state==="REFUNDED"||o.swap.state==="FAILED"))$("who").textContent="The ZEC swap was "+o.swap.state.toLowerCase()+"; your ZEC goes back to your refund address.";
-    if(o.status==="expired"){$("state").textContent="This request expired. Nothing was charged.";$("state").className="state bad";$("again").hidden=false;return}
+    if(o.swap&&(o.swap.state==="REFUNDED"||o.swap.state==="FAILED")){$("who").textContent="The ZEC swap was "+o.swap.state.toLowerCase()+"; your ZEC goes back to your refund address.";done("Swap not completed");$("state").textContent="The ZEC swap did not complete.";$("state").className="state bad";$("again").hidden=false;return}
+    if(o.status==="expired"){done("Request expired");$("state").textContent="This request expired. Nothing was charged.";$("state").className="state bad";$("again").hidden=false;return}
   }catch(_){}
   setTimeout(()=>poll(id),4000);
 }
