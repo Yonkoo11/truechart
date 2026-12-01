@@ -25,7 +25,7 @@ main.wide{max-width:1120px}
 .tile{display:inline-grid;place-items:center;border-radius:50%;background:var(--line);color:var(--mute);font:600 20px var(--mono);object-fit:cover;flex:none;width:64px;height:64px}
 .adr{font:13px var(--mono);color:var(--mute);overflow-wrap:anywhere;display:block;margin-top:2px}.adr b{color:var(--ink);font-weight:700}.chain{font:11px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
 .verdict{margin:26px 0 8px;font-size:76px;line-height:1;font-weight:600;letter-spacing:-.02em}
-.verdict.Clear{font-size:76px;font-weight:500;color:var(--ink)}.verdict.Unverified{font-weight:400}
+.verdict.Thin{color:var(--thin)}.verdict.Clear{font-size:76px;font-weight:500;color:var(--ink)}.verdict.Unverified{font-weight:400}
 .sentence{font-size:20px;max-width:30em}
 .strip{display:flex;gap:4px;margin:18px 0 0}.strip i{flex:1;height:10px;border-radius:2px;background:var(--ink)}
 .strip i.flag{background:var(--bad)}.v-Thin .strip i.flag{background:var(--thin)}.strip i.flag.t{background:var(--thin)}.strip i.unread{background:none;border:1px dashed var(--mute)}
@@ -126,7 +126,7 @@ function show(d,me){
   bt.append(sh,tx);rail.append(bt);
   if(d.liq_prev)main.append(el("p","watch","Liquidity fell from "+money(d.liq_prev.usd)+" to "+money(t.vendor.liquidity_usd)+" in the last "+(d.liq_prev.age_s<5400?Math.max(1,Math.round(d.liq_prev.age_s/60))+" minutes":Math.round(d.liq_prev.age_s/3600)+" hours")+". Not part of the verdict; a pool draining this fast is worth a look."));
   else if(sol&&t.vendor&&t.vendor.liquidity_usd>0&&t.vendor.liquidity_usd<10000)main.append(el("p","watch","A pool this small moves a lot on any trade."));
-  [["Flagged","flag","f"],["Clear","clear","c"],["Not read","unread","u"]].forEach(([h,s,c])=>{const rs=R.filter(x=>x.st===s);if(!rs.length)return;
+  (d.verdict==="Unverified"?[["Flagged","flag","f"],["Not read","unread","u"],["Clear","clear","c"]]:[["Flagged","flag","f"],["Clear","clear","c"],["Not read","unread","u"]]).forEach(([h,s,c])=>{const rs=R.filter(x=>x.st===s);if(!rs.length)return;
     const g=el("section","grp "+c),hh=el("h2");hh.append(el("span",null,h),el("span",null,String(rs.length)));g.append(hh);
     rs.forEach(x=>{const r=el("div","row"+(x.tone?" "+x.tone:""));r.append(el("div","k",x.k));const v=el("div","v",x.v);if(x.sub)v.append(el("small",null,x.sub));r.append(v,el("span","src",x.src));g.append(r)});main.append(g)});
   if(sol&&t.top_holders&&t.top_holders.length){const tp=el("section","top");tp.append(el("h2",null,"Biggest wallets (pool excluded; full bar = 10% of supply)"));
