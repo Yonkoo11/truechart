@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Trending coins · TrueChart</title>
 <meta name="description" content="Trending Solana coins with our verdict on each one.">
-<link rel="icon" href="data:,"><link rel="stylesheet" href="/site.css">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml"><meta property="og:title" content="Trending coins · TrueChart"><meta property="og:description" content="Trending Solana coins with our verdict on each one."><meta property="og:type" content="website"><link rel="stylesheet" href="/site.css">
 <style>
 .tabs{display:flex;gap:8px;margin-top:24px;flex-wrap:wrap}
 .tabs button{height:36px;padding:0 14px;border-radius:18px;border:1px solid var(--line);background:none;color:var(--ink);font:13px var(--mono);cursor:pointer}
@@ -15,9 +15,10 @@
 .li .t{display:flex;gap:10px;align-items:center;min-width:0}.li .t div{min-width:0}.li .t b,.li .t small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .li img,.li .av{width:28px;height:28px;border-radius:50%;object-fit:cover;background:var(--line);flex:none}.li .av{display:grid;place-items:center;font:600 12px var(--mono);color:var(--mute)}
 .li .w{font-size:20px;font-weight:600}.li .w.Thin{font-weight:600}.li .w.Clear{font-size:16px;font-weight:400;color:var(--mute)}.li .w small{white-space:normal}
+.li .w::before{content:"";display:inline-block;width:9px;height:9px;margin-right:8px;vertical-align:1px;border-radius:2px}.li .w.Risky::before{background:var(--bad)}.li .w.Thin::before{background:var(--thin)}.li .w.Unverified::before{border:1px dashed var(--mute)}.li .w.Clear::before{display:none}
 .li .n{font:13px var(--mono);text-align:right}.li .n.c{color:var(--mute)}
 .cnt{font:13px/1.5 var(--mono);color:var(--mute);margin-top:18px;max-width:none}
-@media (max-width:560px){.li{grid-template-columns:minmax(0,1fr) 104px 92px}.li .hide{display:none}}
+@media (max-width:560px){.li{grid-template-columns:minmax(0,1fr) minmax(100px,42%);gap:6px 12px}.li .t{grid-column:1}.li .w{grid-column:2;grid-row:1}.li .n{grid-column:1/3;text-align:left;display:flex;gap:10px;align-items:baseline}.li .n small{display:inline}.li .hide{display:none}}
 </style>
 </head>
 <body>
@@ -38,7 +39,7 @@ const px=p=>p>=0.01?"$"+p.toFixed(4):p>=1e-6?"$"+p.toFixed(6).replace(/0+$/,""):
 let rows=[],at=null,f=new URLSearchParams(location.search).get("v")||"All";
 function draw(){
   const box=$("rows");box.replaceChildren();const v=rows.filter(r=>f==="All"||r.verdict===f);
-  $("cnt").textContent=v.length+" of "+rows.length+" coins"+(f==="All"?"":" read as "+f)+(at?" · read "+Math.max(1,Math.round((Date.now()/1000-at)/60))+" min ago; opening a coin reads it fresh":"");
+  $("cnt").textContent=v.length+" of "+rows.length+" coins"+(f==="All"?"":" read as "+f)+(v.some(r=>v.filter(x=>x.symbol===r.symbol).length>1)?" · Some names repeat. A name is not an identity: the address ends show which coin is which":"")+(at?" · read "+Math.max(1,Math.round((Date.now()/1000-at)/60))+" min ago; opening a coin reads it fresh":"");
   v.forEach(r=>{const a=el("a","li");a.href="/coin/"+r.mint;
     const t=el("div","t"),i=el("div","av",(r.symbol||"?").slice(0,2).toUpperCase());if(r.image){const im=new Image();im.alt="";im.onload=()=>{if(im.naturalWidth>1)i.replaceWith(im)};im.src=r.image}
     const dup=v.filter(x=>x.symbol===r.symbol).length>1,ad=r.mint.slice(0,4)+"…"+r.mint.slice(-4);const nm=el("div");nm.append(el("b",null,r.symbol),el("small",null,r.name&&r.name!==r.symbol?(dup?ad+" · "+r.name:r.name):ad));t.append(i,nm);

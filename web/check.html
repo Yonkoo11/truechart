@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>TrueChart</title>
-<link rel="icon" href="data:,"><link rel="stylesheet" href="/site.css">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml"><meta name="description" content="Paste a Solana coin address. Get one word, Risky, Thin, No flags or Unverified, and what we could not see."><meta property="og:title" content="TrueChart"><meta property="og:description" content="Paste a Solana coin address. Get one word, Risky, Thin, No flags or Unverified, and what we could not see."><meta property="og:type" content="website"><link rel="stylesheet" href="/site.css">
 <style>
 form{flex:1;max-width:760px;display:flex;gap:8px}
 input{flex:1;min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:0 14px;height:44px;font:14px var(--mono);color:var(--ink)}
@@ -51,10 +51,11 @@ main.wide{max-width:1120px}
 .li{display:grid;grid-template-columns:minmax(0,1fr) 150px 110px 80px;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--line);cursor:pointer;color:inherit;text-decoration:none}
 .li:hover{background:var(--panel)}.li b{font-size:17px}.li small{display:block;white-space:nowrap;font:12px var(--mono);color:var(--mute)}
 .li .t div{min-width:0}.li .t b,.li .t small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.li .w small{white-space:normal}.li .t{display:flex;gap:10px;align-items:center;min-width:0}.li img,.li .av{object-fit:cover;width:28px;height:28px;border-radius:50%;background:var(--line);flex:none}.li .av{display:grid;place-items:center;font:600 12px var(--mono);color:var(--mute)}
+.li .w::before{content:"";display:inline-block;width:9px;height:9px;margin-right:8px;vertical-align:1px;border-radius:2px}.li .w.Risky::before{background:var(--bad)}.li .w.Thin::before{background:var(--thin)}.li .w.Unverified::before{border:1px dashed var(--mute)}.li .w.Clear::before{display:none}
 .li .w{font-size:20px;font-weight:600}.li .w.Clear{font-size:16px;font-weight:400;color:var(--mute)}.li .n{font:13px var(--mono);text-align:right}.up,.dn{color:var(--mute)}
-.load{color:var(--mute);font:14px var(--mono);margin-top:24px}
+.load{color:var(--ink);font:14px var(--mono);margin-top:24px}.wl{font:13px/1.5 var(--mono);color:var(--mute);margin-top:10px;max-width:56ch;border-left:2px solid var(--line);padding-left:12px}.failbox{border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:6px 18px 18px;max-width:560px;margin-top:24px}.failbox .err{margin-top:16px}
 .err{color:var(--bad);font:14px var(--mono);margin-top:24px}
-@media (max-width:560px){.li{grid-template-columns:minmax(0,1fr) 104px 92px}.li .hide{display:none}header{padding:12px 16px}.mark{display:none}.home .mark{display:block}main{padding:28px 16px 48px}#hero{padding:8vh 16px 0}#hero h1{font-size:28px}.hint{font-size:19px}.res{grid-template-columns:1fr;gap:28px}.rail{position:static}.verdict,.verdict.Clear{font-size:60px}.sentence{font-size:19px}.row{grid-template-columns:minmax(0,1fr) auto;gap:2px 12px}.row .k{grid-column:1}.row .src{grid-row:1;grid-column:2}.row .v{grid-column:1/3}}
+@media (max-width:560px){.li{grid-template-columns:minmax(0,1fr) minmax(100px,42%);gap:6px 12px}.li .t{grid-column:1}.li .w{grid-column:2;grid-row:1}.li .n{grid-column:1/3;text-align:left;display:flex;gap:10px;align-items:baseline}.li .n small{display:inline}.li .hide{display:none}header{padding:12px 16px}.mark{display:none}.home .mark{display:block}main{padding:28px 16px 48px}#hero{padding:8vh 16px 0}#hero h1{font-size:28px}.hint{font-size:19px}.res{grid-template-columns:1fr;gap:28px}.rail{position:static}.verdict,.verdict.Clear{font-size:60px}.sentence{font-size:19px}.row{grid-template-columns:minmax(0,1fr) auto;gap:2px 12px}.row .k{grid-column:1}.row .src{grid-row:1;grid-column:2}.row .v{grid-column:1/3}}
 @media (prefers-reduced-motion:no-preference){.verdict,.sentence{animation:in .25s var(--ease) both}@keyframes in{from{opacity:0;transform:translateY(4px)}}}
 [hidden]{display:none}
 .top{margin-top:36px}.top h2{font:12px var(--mono);color:var(--mute);text-transform:uppercase;letter-spacing:.04em;font-weight:400;margin-bottom:8px}
@@ -168,13 +169,15 @@ async function loadList(){
       a.append(t,w,pr,h);a.addEventListener("click",e=>{e.preventDefault();$("a").value=r.mint;run(r.mint)});box.append(a)});
     $("lh").textContent="Trending now · a blank means none of our checks raised a flag, not that the coin is safe";$("list").hidden=false}
   catch(e){}}
+function wait(){const b=el("div","wait");b.append(el("p","load","Reading the chain. This can take several seconds."),el("p","wl","Reading: authorities and token extensions, the biggest wallets, holder count, who funded them, pool depth, 24h volume."),el("p","wl","If one of these cannot be read, the page will say so instead of guessing."));out.replaceChildren(b)}
+function fail(msg,a){const b=el("div","failbox");b.append(el("p","err",msg));const r=el("button","share","Try again");r.onclick=()=>run(a);b.append(r);out.replaceChildren(b)}
 async function run(a){
   a=a.trim();if(!a)return;dock(false);out.classList.remove("wide");history.replaceState(null,"","/coin/"+encodeURIComponent(a));
-  $("go").disabled=true;out.replaceChildren(el("p","load","Reading the chain… about 10 seconds."));
+  $("go").disabled=true;wait();
   try{const r=await fetch("/api/check/"+encodeURIComponent(a));const d=await r.json();
-    if(!r.ok){out.replaceChildren(el("p","err",r.status===400?"That is not a Solana mint or a NEAR account.":r.status===429?"Too many checks from here. Try again later.":"The chain read failed. Try again."));}
+    if(!r.ok){fail(r.status===400?"That is not a Solana mint or a NEAR account.":r.status===429?"Too many checks from here. Try again later.":"The chain read failed. Nothing was guessed.",a)}
     else show(d)}
-  catch(e){out.replaceChildren(el("p","err","Could not show the answer. Try again."));console.error(e)}
+  catch(e){fail("Could not show the answer.",a);console.error(e)}
   $("go").disabled=false}
 $("f").addEventListener("submit",e=>{e.preventDefault();run($("a").value)});
 const q=location.pathname.startsWith("/coin/")?decodeURIComponent(location.pathname.slice(6)):new URLSearchParams(location.search).get("a");if(q){$("a").value=q;run(q)}else{dock(true);loadList()}

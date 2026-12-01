@@ -4,14 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>TrueChart</title>
-<link rel="icon" href="data:,"><link rel="stylesheet" href="/site.css">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml"><meta name="description" content="Update your coin's info on TrueChart for $11."><meta property="og:title" content="TrueChart"><meta property="og:description" content="Update your coin's info on TrueChart for $11."><meta property="og:type" content="website"><link rel="stylesheet" href="/site.css">
 <style>
-:root{--bg:#f6f3ec;--panel:#fffdf8;--ink:#1b1a17;--mute:#6d6a60;--line:#dcd7c9;--accent:#b3360c;--ok:#2f6b3a;
-  --serif:"Iowan Old Style","Charter","Georgia",serif;--mono:ui-monospace,"SF Mono","Menlo",monospace}
-@media (prefers-color-scheme:dark){:root{--bg:#14130f;--panel:#1c1b16;--ink:#efebe0;--mute:#9b9788;--line:#34312a;--accent:#ff8a5c;--ok:#7bc48a}}
-*{box-sizing:border-box;margin:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.45 var(--serif);min-height:100vh}
-header{padding:16px 24px;border-bottom:1px solid var(--line)}.mark{font:600 15px var(--mono)}
 main{max-width:620px;margin:0 auto;padding:40px 24px 64px}
 h1{font-size:34px;line-height:1.1;font-weight:600}
 .sub{color:var(--mute);margin:8px 0 28px}
@@ -29,12 +23,15 @@ button:disabled{opacity:.5;cursor:default}
 details{margin-top:22px}summary{cursor:pointer;font:600 15px var(--serif)}details .sub{margin-top:10px}
 .state{font-size:26px;font-weight:600;margin:20px 0 4px}.paid{color:var(--ok)}.wait{color:var(--mute)}.bad{color:var(--accent)}
 .note{font:12px var(--mono);color:var(--mute);margin-top:22px}
+.steps{display:flex;gap:6px;list-style:none;padding:0;margin:0 0 26px;font:12px var(--mono);color:var(--mute)}.steps li{flex:1;border-top:2px solid var(--line);padding-top:6px}.steps li.on{border-top-color:var(--ink);color:var(--ink)}.steps li.done{border-top-color:var(--ok);color:var(--ok)}
+.state{display:flex;align-items:center;gap:10px}.state::before{content:"";width:12px;height:12px;border-radius:50%;border:2px solid var(--mute);flex:none}.state.paid::before{background:var(--ok);border-color:var(--ok)}.state.bad::before{background:var(--accent);border-color:var(--accent)}
 [hidden]{display:none}
 </style>
 </head>
 <body>
 <header id="hd"><a class="mark" href="/">TrueChart</a></header>
 <main>
+  <ol class="steps" id="steps" aria-label="Progress"><li class="on">1 Your details</li><li>2 Pay</li><li>3 Live on the coin page</li></ol>
   <section id="form">
     <h1>Update your coin's info</h1>
     <p class="sub">$<span id="price">11</span> in USDC, paid from your own wallet. No account, no email.</p>
@@ -69,6 +66,7 @@ details{margin-top:22px}summary{cursor:pointer;font:600 15px var(--serif)}detail
     </details>
     <p class="state wait" id="state">Waiting for payment…</p>
     <p class="note" id="who"></p>
+    <a class="btn" id="again" href="/pay" hidden>Start again</a>
     <p class="note" id="hand">Sending USDC by hand: add the reference as an extra account on the transfer, or the payment cannot be matched to this order. This request expires in one hour.</p>
   </section>
 </main>
@@ -100,18 +98,19 @@ $("zgo").addEventListener("click",async()=>{
     showSwap(o.swap);
   }catch(x){$("zerr").textContent=x.message;$("zgo").disabled=false}
 });
+function step(n){[...$("steps").children].forEach((li,i)=>{li.className=i+1<n?"done":i+1===n?"on":""})}
 function show(o){
-  $("form").hidden=true;$("pay").hidden=false;
+  $("form").hidden=true;$("pay").hidden=false;step(2);
   $("amt").textContent=$("am2").textContent=o.amount_usdc;$("to").textContent=o.recipient;$("ref").textContent=o.reference;$("open").href=o.pay_url;qr("qr",new QRCode({content:o.pay_url,padding:0,width:220,height:220,join:true,ecl:"L",color:"#000",background:"#fff"}).svg());
   history.replaceState(null,"","#"+o.id);if(o.swap)showSwap(o.swap);poll(o.id);
 }
 async function poll(id){
   try{
     const o=await (await fetch("/api/orders/"+id)).json();
-    if(o.status==="paid"){$("state").textContent="Paid. Your update is live.";$("state").className="state paid";
+    if(o.status==="paid"){$("state").textContent="Paid. Your update is live.";$("state").className="state paid";step(4);
       $("who").textContent=o.payer?"Set by wallet "+o.payer+".":"Paid in ZEC through the swap.";return}
     if(o.swap&&(o.swap.state==="REFUNDED"||o.swap.state==="FAILED"))$("who").textContent="The ZEC swap was "+o.swap.state.toLowerCase()+"; your ZEC goes back to your refund address.";
-    if(o.status==="expired"){$("state").textContent="This request expired. Nothing was charged.";$("state").className="state bad";return}
+    if(o.status==="expired"){$("state").textContent="This request expired. Nothing was charged.";$("state").className="state bad";$("again").hidden=false;return}
   }catch(_){}
   setTimeout(()=>poll(id),4000);
 }
