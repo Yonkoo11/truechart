@@ -94,7 +94,9 @@ function show(d){
     t.top_holders.slice(0,5).forEach((x,i)=>{const r=el("div","th"),a=el("a",null,x.wallet.slice(0,5)+"…"+x.wallet.slice(-5));a.href="https://solscan.io/account/"+x.wallet;a.target="_blank";a.rel="noopener noreferrer";
       const b=el("div","bar"),fill=el("i");fill.style.width=Math.min(100,100*x.pct/mx)+"%";b.append(fill);
       const wc=el("div");wc.append(a);if(linked.has(x.wallet))wc.append(el("span","lk"," · same funder as the flagged group"));r.append(el("span","r",String(i+1)),wc,el("span","p",pct(x.pct)),el("span"),b);tp.append(r)});
-    const rest=t.top_holders.slice(5).reduce((a,x)=>a+x.pct,0);tp.append(el("p","gap","Wallets 6 to 10 together: "+pct(rest)));out.append(tp)}
+    const rest=t.top_holders.slice(5).reduce((a,x)=>a+x.pct,0);tp.append(el("p","gap","Wallets 6 to 10 together: "+pct(rest)));
+    const grp=((t.clusters&&t.clusters.clusters)||[]).filter(c=>!c.funder_busy&&c.tight),inGrp=grp.reduce((n,c)=>n+c.wallets,0),shown=t.top_holders.slice(0,5).filter(x=>linked.has(x.wallet)).length;
+    if(inGrp>shown)tp.append(el("p","gap",(inGrp-shown)+" more of the flagged wallets are not in this list of five."));out.append(tp)}
   const ni=(t.not_checked||[]);
   out.append(el("p","gap",(d.verdict==="Clear"?"No flags means none of our checks fired. It is not a promise the coin is safe. ":"")+(ni.length?"Not checked: "+ni.join(", ")+". NEAR never gets Clear. ":"")+"Wallet, authority and funder facts are read from the chain; pool size and volume are market data. Funder and concentration flags are exploratory: exchanges, treasuries and staking contracts can look like clusters."));
 }

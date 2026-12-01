@@ -232,7 +232,7 @@ def flags(auth, hold, liq_usd, vol24, sol=None, clus=None):
         out.append({"code": "S_hollow", "evidence": f"24h volume {vol24 / liq_usd:.0f}x liquidity", "source": "vendor"})
     for c in (clus or {}).get("clusters", []):
         if cluster.flag(c):
-            out.append({"code": "S_cluster", "evidence": f"{c['wallets']} top holders ({c['supply_pct']}% of supply) were funded by one wallet {c['funder'][:6]}... within {c['funded_within_s']}s (exploratory; exchange funding not ruled out beyond a busy-wallet test)", "source": "chain"})
+            out.append({"code": "S_cluster", "evidence": f"{c['wallets']} top holders ({c['supply_pct']}% of supply) were funded by one wallet {c['funder'][:6]}..., all within {c['funded_within_s']}s of each other. That wallet is not a high-volume exchange-like wallet (exploratory; exchange funding not fully ruled out)", "source": "chain"})
             break
     return out
 
