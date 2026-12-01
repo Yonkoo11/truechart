@@ -74,6 +74,7 @@ details{margin-top:22px}summary{cursor:pointer;font:600 15px var(--serif)}detail
 </main>
 <script src="/qrcode.js"></script>
 <script>
+function qr(id,svg){document.getElementById(id).replaceChildren(new DOMParser().parseFromString(svg,"image/svg+xml").documentElement)}
 const $=id=>document.getElementById(id);
 const IDS=["twitter","website","telegram","image","description"];
 $("f").addEventListener("submit",async e=>{
@@ -89,7 +90,7 @@ function showSwap(w){
   $("zform").hidden=true;$("zinfo").hidden=false;$("zec").open=true;$("usdc").hidden=$("hand").hidden=true;$("subpay").hidden=$("zexp").hidden=true;$("h1pay").textContent="Pay "+w.send_zec+" ZEC";
   $("zamt").textContent=w.send_zec+" ZEC";$("zaddr").textContent=w.deposit_address;$("zmin").textContent=w.min_zec;
   $("zuntil").textContent=new Date(w.deadline*1000).toLocaleString();
-  $("zqr").innerHTML=new QRCode({content:w.zcash_uri,padding:0,width:220,height:220,join:true,ecl:"L",color:"#000",background:"#fff"}).svg();
+  qr("zqr",new QRCode({content:w.zcash_uri,padding:0,width:220,height:220,join:true,ecl:"L",color:"#000",background:"#fff"}).svg());
 }
 $("zgo").addEventListener("click",async()=>{
   $("zerr").textContent="";$("zgo").disabled=true;
@@ -101,7 +102,7 @@ $("zgo").addEventListener("click",async()=>{
 });
 function show(o){
   $("form").hidden=true;$("pay").hidden=false;
-  $("amt").textContent=$("am2").textContent=o.amount_usdc;$("to").textContent=o.recipient;$("ref").textContent=o.reference;$("open").href=o.pay_url;$("qr").innerHTML=new QRCode({content:o.pay_url,padding:0,width:220,height:220,join:true,ecl:"L",color:"#000",background:"#fff"}).svg();
+  $("amt").textContent=$("am2").textContent=o.amount_usdc;$("to").textContent=o.recipient;$("ref").textContent=o.reference;$("open").href=o.pay_url;qr("qr",new QRCode({content:o.pay_url,padding:0,width:220,height:220,join:true,ecl:"L",color:"#000",background:"#fff"}).svg());
   history.replaceState(null,"","#"+o.id);if(o.swap)showSwap(o.swap);poll(o.id);
 }
 async function poll(id){
