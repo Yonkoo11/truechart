@@ -68,6 +68,10 @@ main.wide{max-width:none;padding:0}
 .res .verdict,.res .sentence{animation:land .32s ease-out both;animation-delay:.72s}
 .res .sentence{animation-delay:.84s}
 }
+.instr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;padding-top:56px}.ins{padding:26px 28px 28px}.ins .label{margin-bottom:18px}.ins .big{font:600 clamp(40px,4vw,56px)/1 var(--serif);letter-spacing:-.02em}.ins p{font:14px/1.5 var(--mono);color:var(--mute);margin-top:12px}
+.ring{display:flex;align-items:center;gap:22px}.ring svg{width:132px;height:132px;flex:none;transform:rotate(-90deg)}.ring circle{fill:none;stroke-width:16}
+.gauge{position:relative;height:18px;border-radius:3px;background:var(--inset);border:1px solid var(--line);margin:26px 0 8px}.gauge i{position:absolute;inset:0 auto 0 0;background:var(--ink);border-radius:2px}.gauge.hot i{background:var(--bad)}.gauge u{position:absolute;top:-8px;bottom:-8px;width:2px;background:var(--bad)}.gauge s{position:absolute;top:-24px;transform:translateX(-50%);font:600 11px var(--mono);color:var(--mute);text-decoration:none;white-space:nowrap}
+.dots{display:grid;grid-template-columns:repeat(10,1fr);gap:8px;margin-top:6px}.dots i{aspect-ratio:1;border-radius:50%;background:var(--ink)}.dots i.l{background:var(--bad)}.dots i.u{background:none;border:1px dashed var(--mute)}
 .rband{border-top:0}.rband .wrap{padding-top:8px;padding-bottom:8px}
 .body{padding-top:64px}
 .cols{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:48px;margin:0;align-items:start}.cols.solo{grid-template-columns:minmax(0,1fr)}
@@ -94,7 +98,7 @@ main.wide{max-width:none;padding:0}
 .wl{font:15px/1.6 var(--mono);color:var(--mute);margin-top:18px;max-width:56ch}
 .failbox .share{color:var(--ink);margin-top:22px;opacity:1;border-color:var(--line)}
 @media (max-width:1100px){#hero.split{grid-template-columns:minmax(0,1fr);grid-template-areas:"h" "f" "p" "w"}#hero.split #hw{grid-row:auto;margin-top:44px}.wall{grid-template-columns:repeat(5,minmax(0,1fr))}}
-@media (max-width:900px){.cols{grid-template-columns:minmax(0,1fr);gap:32px}.sg{grid-template-columns:1fr;gap:22px}.reading{grid-template-columns:repeat(2,minmax(0,1fr))!important}.rc,.rc:first-child{border-left:0;padding-left:0;padding-right:12px;border-top:1px solid var(--line)}.rc:nth-child(even){border-left:1px solid var(--line);padding-left:16px}.rc:nth-child(-n+2){border-top:0}main{padding:0 20px}main.wide{padding:0}.wait,.failbox{padding:56px 20px 16px}}
+@media (max-width:900px){.instr{grid-template-columns:minmax(0,1fr)!important;padding-top:32px}.cols{grid-template-columns:minmax(0,1fr);gap:32px}.sg{grid-template-columns:1fr;gap:22px}.reading{grid-template-columns:repeat(2,minmax(0,1fr))!important}.rc,.rc:first-child{border-left:0;padding-left:0;padding-right:12px;border-top:1px solid var(--line)}.rc:nth-child(even){border-left:1px solid var(--line);padding-left:16px}.rc:nth-child(-n+2){border-top:0}main{padding:0 20px}main.wide{padding:0}.wait,.failbox{padding:56px 20px 16px}}
 @media (max-width:700px){#hero{padding:40px 20px 48px}.wall{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.wall a{min-height:84px;padding:10px 12px}.wall .s{font-size:15px}.wall .c{font-size:12px}.li{grid-template-columns:minmax(0,1fr) minmax(100px,42%);gap:6px 12px;padding:16px 18px}.li .t{grid-column:1}.li .w{grid-column:2;grid-row:1}.li .n{grid-column:1/3;text-align:left;display:flex;gap:10px;align-items:baseline}.li .n small{display:inline}.li .hide{display:none}.mark{display:none}.home .mark{display:block}.stage{padding:28px 0 44px}.stage .verdict,.verdict{font-size:clamp(76px,22vw,120px);margin-top:36px}.stage .verdict.Unverified{font-size:14.2vw}.row{grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:16px 0}.row .k{grid-column:1}.row .src{grid-row:1;grid-column:2}.row .v{grid-column:1/3;font-size:20px}.ledger{padding:6px 20px 24px}.list{padding-top:48px}}
 [hidden]{display:none}
 </style>
@@ -186,6 +190,15 @@ function show(d,me){
   const sg=el("div","sg");sg.append(el("p","sentence",why),mr);
   sw.append(top,el("div","verdict "+d.verdict,disp(d.verdict)),sg);stage.append(sw);res.append(stage);
   if(sol){const rb=el("section","band rband"),rw=el("div","wrap"),rd=el("div","reading");rd.style.setProperty("--n",chk.length);chk.forEach((x,i)=>{const c=el("div","rc "+x.st+(x.tone?" "+x.tone:""));c.style.setProperty("--i",i);c.append(el("b",null,x.k),el("span",null,x.st==="unread"?"not read":x.st==="flag"?"flagged":"clear"),el("em",null,x.v||""));rd.append(c)});rw.append(rd);rb.append(rw);res.append(rb)}
+  if(sol){const ins=[],h=t.holders||{},v=t.vendor||{},cl=t.clusters||{};
+    if(h.top10_pct!=null){const c=el("div","card ins"),t1=h.top1_pct||0,t10=h.top10_pct,N="http://www.w3.org/2000/svg",L=2*Math.PI*52;c.append(el("div","label","Who holds the supply"));const rg=el("div","ring"),sv=document.createElementNS(N,"svg");sv.setAttribute("viewBox","0 0 132 132");sv.setAttribute("aria-hidden","true");
+      [[t1,t10>50?"var(--bad)":"var(--ink)",0],[t10-t1,t10>50?"var(--bad)":"var(--mute)",t1],[100-t10,"var(--line)",t10]].forEach(([p,col,off])=>{const k=document.createElementNS(N,"circle");k.setAttribute("cx",66);k.setAttribute("cy",66);k.setAttribute("r",52);k.setAttribute("stroke",col);k.setAttribute("stroke-dasharray",(L*p/100)+" "+L);k.setAttribute("stroke-dashoffset",-L*off/100);sv.append(k)});
+      const tx=el("div");tx.append(el("div","big",t10.toFixed(0)+"%"),el("p",null,"held by the top 10 wallets, pool left out. Top wallet "+t1.toFixed(1)+"%."));rg.append(sv,tx);c.append(rg);ins.push(c)}
+    if(v.volume24h>0&&v.liquidity_usd>0){const c=el("div","card ins"),x=v.volume24h/v.liquidity_usd,cap=100,w=Math.min(x,cap)/cap*100;c.append(el("div","label","24h volume against the pool"));c.append(el("div","big",(x>=10?Math.round(x):x.toFixed(1))+"x"));
+      const g=el("div","gauge"+(x>50?" hot":"")),f=el("i"),m=el("u"),ml=el("s",null,"50x");f.style.width=w+"%";m.style.left="50%";ml.style.left="50%";g.append(f,m,ml);c.append(g,el("p",null,"The scale runs to 100x. Over 50x on a pool under $50K is our hollow-volume rule."));ins.push(c)}
+    if(cl.of){const c=el("div","card ins"),grp=(cl.clusters||[]).filter(k=>!k.funder_busy&&k.tight),inG=Math.min(cl.of,grp.reduce((n,k)=>n+k.wallets,0));c.append(el("div","label","Who funded the top wallets"));c.append(el("div","big",inG?inG+" of "+cl.of:"None linked"));
+      const dt=el("div","dots");dt.setAttribute("aria-hidden","true");for(let i=0;i<cl.of;i++){dt.append(el("i",i<inG?"l":i>=cl.of-(cl.unattributed||0)?"u":""))}c.append(dt,el("p",null,inG?"wallets funded by the same wallet within 10 minutes. Red dots are linked.":"None of the "+cl.of+" biggest wallets share a funder we could follow. Dashed dots could not be traced."));ins.push(c)}
+    if(ins.length){const iw=el("div","wrap instr");iw.style.setProperty("--n",ins.length);iw.style.gridTemplateColumns="repeat("+ins.length+",minmax(0,1fr))";ins.forEach(i=>iw.append(i));res.append(iw)}}
   const body=el("div","wrap body"),cols=el("div","cols"),left=el("div","card ledger"),aside=el("aside","aside");
   if(d.liq_prev)left.append(el("p","watch","Liquidity fell from "+money(d.liq_prev.usd)+" to "+money(t.vendor.liquidity_usd)+" in the last "+(d.liq_prev.age_s<5400?Math.max(1,Math.round(d.liq_prev.age_s/60))+" minutes":Math.round(d.liq_prev.age_s/3600)+" hours")+". Not part of the verdict; a pool draining this fast is worth a look."));
   else if(sol&&t.vendor&&t.vendor.liquidity_usd>0&&t.vendor.liquidity_usd<10000)left.append(el("p","watch","A pool this small moves a lot on any trade."));
@@ -233,7 +246,7 @@ function board(rows){const old=$("hw");if(old)old.remove();
   cp.append(document.createTextNode((th?th+" Thin. ":"")+(un?un+" Unverified. ":"")+nf+" raised no flag, which is not the same as safe."));
   const hw=el("div");hw.id="hw";hw.append(bd,cp);$("hero").classList.add("split");$("hero").append(hw);
   const hots=rows.filter(r=>r.verdict==="Risky"&&r.h24>=100),hb=$("hot");hb.replaceChildren();
-  hots.forEach(r=>{const a=el("a","hc");a.href="/coin/"+r.mint;a.append(el("b",null,r.symbol||"?"),el("span","p","+"+Math.round(r.h24)+"%"),el("small",null,r.why||""),el("span","vv","Risky"));a.addEventListener("click",e=>{e.preventDefault();$("a").value=r.mint;run(r.mint)});hb.append(a)});
+  hots.forEach(r=>{const a=el("a","hc");a.href="/coin/"+r.mint;a.append(el("b",null,r.symbol||"?"),el("span","p","Risky"),el("small",null,"Up "+Math.round(r.h24)+"% in 24 hours. "+(r.why||"")));a.addEventListener("click",e=>{e.preventDefault();$("a").value=r.mint;run(r.mint)});hb.append(a)});
   $("hotband").hidden=!hots.length}
 async function loadList(){
   try{const d=await (await fetch("/api/list")).json();if(!d.rows.length){$("lh").textContent="Trending list is loading, back in a minute";$("list").hidden=false;return}
