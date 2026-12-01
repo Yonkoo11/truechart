@@ -47,7 +47,7 @@ main.wide{max-width:1120px}
 .cols{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:56px;margin-top:34px;align-items:start}.cols.solo{grid-template-columns:minmax(0,1fr)}
 .aside .top{margin-top:0}.aside .note{margin-top:34px}
 .watch{font:13px var(--mono);color:var(--mute);margin:0 0 28px;max-width:56ch}
-.board{display:flex;gap:4px;margin:30px 0 12px}.board a{flex:1;height:22px;border-radius:2px;background:var(--ink);display:block}.board a:hover{outline:2px solid var(--ink);outline-offset:2px}.board a.Risky{background:var(--bad)}.board a.Thin{background:var(--thin)}.board a.Unverified{background:none;border:1px dashed var(--mute)}.bc{font:400 clamp(20px,2.6vw,28px)/1.25 var(--serif);color:var(--mute);max-width:26em}.bc b{color:var(--ink);font-weight:600}
+.board{display:flex;gap:4px;margin:30px 0 12px}.board a{flex:1;height:22px;border-radius:2px;background:var(--ink);display:block}.board a:hover{outline:2px solid var(--ink);outline-offset:2px}.board a.Risky{background:var(--bad)}.board a.Thin{background:var(--thin)}.board a.Unverified{background:none;border:1px dashed var(--mute)}.bc{font:400 clamp(20px,2.6vw,28px)/1.25 var(--serif);color:var(--mute);max-width:26em}.bc b,.bc a{color:var(--ink);font-weight:600}.bc a{text-decoration:underline;text-underline-offset:4px}
 .home main,.home #hero{max-width:960px}.home .li{grid-template-columns:minmax(0,1fr) 280px 130px 90px}
 .grp{margin-bottom:34px}.grp h2{font:12px var(--mono);color:var(--mute);text-transform:uppercase;letter-spacing:.05em;font-weight:400;display:flex;justify-content:space-between;border-bottom:1px solid var(--ink);padding-bottom:6px}
 .row{display:grid;grid-template-columns:150px minmax(0,1fr) auto;gap:14px;align-items:baseline;padding:13px 0;border-bottom:1px solid var(--line)}
@@ -120,6 +120,28 @@ function rows(d){
 const addrEl=a=>{const s=el("span","adr");s.append(el("b",null,a.slice(0,4)),document.createTextNode(a.slice(4,-4)),el("b",null,a.slice(-4)));return s};
 const utc=()=>new Date().toISOString().slice(11,16)+" UTC";
 function tile(sym,src){const s=el("span","tile",(sym||"?").slice(0,2).toUpperCase());if(src){const im=new Image();im.alt="";im.referrerPolicy="no-referrer";im.className="tile";im.onload=()=>{if(im.naturalWidth>1)s.replaceWith(im)};im.src=src}return s}
+function drawCard(d,t,chk,un,when){
+  const cs=getComputedStyle(document.documentElement),v=n=>cs.getPropertyValue(n).trim(),serif=v("--serif"),mono=v("--mono"),W=1200,H=630,c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");
+  x.fillStyle=v("--bg");x.fillRect(0,0,W,H);
+  const col=d.verdict==="Risky"?v("--bad"):d.verdict==="Thin"?v("--thin"):v("--ink");
+  x.fillStyle=v("--ink");x.font="600 40px "+serif;x.fillText((t.symbol||"Unknown token").slice(0,24),64,96);
+  x.fillStyle=v("--mute");x.font="22px "+mono;x.fillText((d.chain==="solana"?"Solana":"NEAR")+"  "+d.address.slice(0,6)+"…"+d.address.slice(-6),64,134);
+  x.fillStyle=col;x.font="600 200px "+serif;x.fillText(disp(d.verdict),56,326);
+  const n=chk.length;
+  if(n){const gap=10,w=(W-128-gap*(n-1))/n;chk.forEach((k,i)=>{const px=64+i*(w+gap),fl=k.st==="flag";
+    if(k.st==="unread"){x.strokeStyle=v("--mute");x.lineWidth=2;x.setLineDash([6,5]);x.strokeRect(px+1,431,w-2,16);x.setLineDash([])}
+    else{x.fillStyle=fl?(k.tone==="t"?v("--thin"):v("--bad")):v("--ink");x.fillRect(px,430,w,18)}
+    x.fillStyle=v("--ink");x.font="600 14px "+mono;x.fillText(k.k.slice(0,18),px,478);
+    x.fillStyle=fl?(k.tone==="t"?v("--thin"):v("--bad")):v("--mute");x.font="13px "+mono;x.fillText(k.st==="unread"?"NOT READ":fl?"FLAGGED":"CLEAR",px,500)})}
+  x.fillStyle=v("--mute");x.font="18px "+mono;
+  if(un.length)x.fillText(("Could not read: "+un.join(", ")+".").slice(0,92),64,552);
+  x.fillText("Read "+new Date().toISOString().slice(0,10)+" "+when+(d.verdict==="Clear"?" · None of our checks fired. Not a promise it is safe.":"")+" · "+location.host,64,586);
+  return c}
+function shareImg(b,d,t,chk,un,when){
+  const done=m=>{b.textContent=m;setTimeout(()=>{b.textContent="Copy as image"},1500)};
+  drawCard(d,t,chk,un,when).toBlob(bl=>{if(!bl)return;
+    const dl=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(bl);a.download=((t.symbol||"coin").replace(/[^A-Za-z0-9]/g,"")||"coin")+"-truechart.png";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);done("Saved")};
+    if(navigator.clipboard&&window.ClipboardItem)navigator.clipboard.write([new ClipboardItem({"image/png":bl})]).then(()=>done("Copied"),dl);else dl()})}
 function show(d,me){
   out.replaceChildren();out.classList.add("wide");const t=d.detail,sol=d.chain==="solana",R=rows(d),res=el("div","res v-"+d.verdict);
   document.title=(t.symbol?t.symbol+" · ":"")+(d.verdict==="Clear"?"no flags":d.verdict)+" · TrueChart";
@@ -132,11 +154,12 @@ function show(d,me){
   if(un.length)mr.append(el("p","lim","Could not read: "+un.join(", ")+"."));
   const same=el("p","same");same.hidden=true;mr.append(same);
   const when=utc();mr.append(el("p","when","Fetched "+when));
-  const bt=el("div","btns"),sh=el("button","share","Copy link"),tx=el("button","share","Copy as text");
+  const bt=el("div","btns"),sh=el("button","share","Copy link"),tx=el("button","share","Copy as text"),ig=el("button","share","Copy as image");
   const copy=(b,txt,label)=>{b.onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(txt()).then(()=>{b.textContent="Copied";setTimeout(()=>{b.textContent=label},1500)},()=>{})}};
   copy(sh,()=>location.href,"Copy link");
   copy(tx,()=>(t.symbol?t.symbol+" ":"")+d.address+"\n"+disp(d.verdict)+". "+why+(un.length?" Could not read: "+un.join(", ")+".":"")+"\nFetched "+when+" · "+location.href,"Copy as text");
-  bt.append(sh,tx);mr.append(bt);
+  ig.onclick=()=>shareImg(ig,d,t,chk,un,when);
+  bt.append(sh,tx,ig);mr.append(bt);
   res.append(head,mast);
   if(sol){const rd=el("div","reading");rd.style.setProperty("--n",chk.length);chk.forEach((x,i)=>{const c=el("div","rc "+x.st+(x.tone?" "+x.tone:""));c.style.setProperty("--i",i);c.append(el("b",null,x.k),el("span",null,x.st==="unread"?"not read":x.st==="flag"?"flagged":"clear"));rd.append(c)});res.append(rd)}
   const cols=el("div","cols"),left=el("div"),aside=el("aside","aside");
@@ -177,8 +200,11 @@ const px=p=>p>=0.01?"$"+p.toFixed(4):p>=1e-6?"$"+p.toFixed(6).replace(/0+$/,""):
 const ch=n=>{const e=el("span",n>0?"up":n<0?"dn":"",n==null?"-":(n>0?"+":"")+n.toFixed(1)+"%");return e};
 function board(rows){const old=$("bd");if(old)old.remove();const old2=$("bc");if(old2)old2.remove();
   const bd=el("div","board");bd.id="bd";rows.forEach(r=>{const a=el("a",r.verdict);a.href="/coin/"+r.mint;a.title=r.symbol+": "+(r.verdict==="Clear"?"no flags":r.verdict);a.setAttribute("aria-label",a.title);a.addEventListener("click",e=>{e.preventDefault();$("a").value=r.mint;run(r.mint)});bd.append(a)});
-  const n=k=>rows.filter(r=>r.verdict===k).length,rk=n("Risky"),th=n("Thin"),un=n("Unverified"),nf=n("Clear");
-  const cp=el("p","bc");cp.id="bc";const bt=el("b",null,rk+" of "+rows.length);cp.append(bt,document.createTextNode(" trending coins are Risky"+(th?", "+th+" Thin":"")+(un?", "+un+" Unverified":"")+". "+nf+" raised no flag, which is not the same as safe."));
+  const n=k=>rows.filter(r=>r.verdict===k).length,rk=n("Risky"),th=n("Thin"),un=n("Unverified"),nf=n("Clear"),hot=rows.filter(r=>r.verdict==="Risky"&&r.h24>=100).length;
+  const h1=document.querySelector("#hero h1");if(h1)h1.textContent=rk?rk+" of today's "+rows.length+" trending coins "+(rk===1?"is":"are")+" Risky.":"None of today's "+rows.length+" trending coins is Risky.";
+  const cp=el("p","bc");cp.id="bc";
+  if(hot){const a=el("a",null,hot+" of the "+rk+" Risky coins");a.href="/trending?v=Hot";cp.append(a,document.createTextNode(" "+(hot===1?"is":"are")+" up 100% or more in 24 hours. "))}
+  cp.append(document.createTextNode((th?th+" Thin. ":"")+(un?un+" Unverified. ":"")+nf+" raised no flag, which is not the same as safe."));
   $("list").before(bd,cp)}
 async function loadList(){
   try{const d=await (await fetch("/api/list")).json();if(!d.rows.length){$("lh").textContent="Trending list is loading, back in a minute";$("list").hidden=false;return}
