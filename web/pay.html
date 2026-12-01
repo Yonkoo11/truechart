@@ -7,6 +7,13 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml"><meta name="description" content="Update your coin's info on TrueChart for $11."><meta property="og:title" content="TrueChart"><meta property="og:description" content="Update your coin's info on TrueChart for $11."><meta property="og:type" content="website"><link rel="stylesheet" href="/site.css">
 <style>
 main{max-width:620px;margin:0 auto;padding:40px 24px 64px}
+main.two{max-width:1040px;display:grid;grid-template-columns:minmax(0,560px) minmax(0,1fr);gap:56px;align-items:start}
+.pv{position:sticky;top:24px}.pv .sl{font:11px var(--mono);letter-spacing:.05em;text-transform:uppercase;color:var(--mute);margin-bottom:10px}
+.pv .card{border:1px dashed var(--mute);border-radius:10px;padding:20px 22px}
+.pv .who{display:flex;align-items:center;gap:12px}.pv .who .tile{width:44px;height:44px;border-radius:50%;background:var(--line);display:grid;place-items:center;font:600 13px var(--mono);color:var(--mute);object-fit:cover}.pv .who b{font:600 18px var(--serif)}.pv .who small{display:block;font:12px var(--mono);color:var(--mute)}
+.pv .vd{font:600 clamp(48px,6vw,72px)/.95 var(--serif);color:var(--mute);margin:16px 0 4px;letter-spacing:-.02em}.pv .vh{font:13px var(--mono);color:var(--mute)}
+.pv .note{border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:14px 16px;margin-top:16px;color:var(--mute)}.pv .note .lab{font:11px/1.5 var(--mono);letter-spacing:.05em;text-transform:uppercase}.pv .note p{color:var(--ink);margin:8px 0 0;overflow-wrap:anywhere}.pv .note .nl{display:flex;gap:14px;font:13px var(--mono);text-decoration:underline;text-underline-offset:3px;margin-top:10px;flex-wrap:wrap}.pv .empty{color:var(--mute);font:13px var(--mono);margin-top:8px}
+@media (max-width:900px){main.two{display:block;max-width:620px}.pv{position:static;margin-top:34px}}
 h1{font-size:34px;line-height:1.1;font-weight:600}
 .sub{color:var(--mute);margin:8px 0 28px}
 label{display:block;font:12px var(--mono);color:var(--mute);text-transform:uppercase;letter-spacing:.04em;margin:18px 0 6px}
@@ -30,7 +37,8 @@ details{margin-top:22px}summary{cursor:pointer;font:600 15px var(--serif)}detail
 </head>
 <body>
 <header id="hd"><a class="mark" href="/">TrueChart</a></header>
-<main>
+<main class="two" id="mn">
+  <div>
   <ol class="steps" id="steps" aria-label="Progress"><li class="on">1 Your details</li><li>2 Pay</li><li>3 Live on the coin page</li></ol>
   <section id="form">
     <h1>Update your coin's info</h1>
@@ -69,12 +77,23 @@ details{margin-top:22px}summary{cursor:pointer;font:600 15px var(--serif)}detail
     <a class="btn" id="again" href="/pay" hidden>Start again</a>
     <p class="note" id="hand">Sending USDC by hand: add the reference as an extra account on the transfer, or the payment cannot be matched to this order. This request expires in one hour.</p>
   </section>
+  </div>
+  <aside class="pv" id="pv" aria-label="Preview of your note on the coin page"><div class="sl">What your coin page will show</div><div class="card"><div class="who"><span class="tile" id="pvt">?</span><div><b id="pvn">Your coin</b><small>Solana</small></div></div><div class="vd">Verdict</div><div class="vh">Set by our checks. Not by you, and not for sale.</div><div class="note"><div class="lab">Paid note · added by the creator's wallet · not part of the verdict</div><div id="pvb"><p class="empty">Your note appears here as you type.</p></div></div></div></aside>
 </main>
 <script src="/qrcode.js"></script>
 <script>
 function qr(id,svg){document.getElementById(id).replaceChildren(new DOMParser().parseFromString(svg,"image/svg+xml").documentElement)}
 const $=id=>document.getElementById(id);
 const IDS=["twitter","website","telegram","image","description"];
+function preview(){
+  const b=$("pvb");b.replaceChildren();const d=$("description").value.trim(),im=$("image").value.trim(),m=$("mint").value.trim();
+  $("pvn").textContent=m?m.slice(0,4)+"…"+m.slice(-4):"Your coin";
+  if(/^https:\/\//.test(im)){const g=new Image();g.alt="";g.referrerPolicy="no-referrer";g.className="tile";g.onload=()=>{const t=$("pvt");if(t)t.replaceWith(g);g.id="pvt"};g.src=im}
+  let any=false;if(d){const q=document.createElement("p");q.textContent=d;b.append(q);any=true}
+  const ls=document.createElement("div");ls.className="nl";[["twitter","X"],["website","Website"],["telegram","Telegram"]].forEach(([k,l])=>{if(/^https:\/\//.test($(k).value.trim())){const s=document.createElement("span");s.textContent=l;ls.append(s)}});
+  if(ls.childNodes.length){b.append(ls);any=true}
+  if(!any){const e=document.createElement("p");e.className="empty";e.textContent="Your note appears here as you type.";b.append(e)}}
+["mint","twitter","website","telegram","image","description"].forEach(k=>$(k).addEventListener("input",preview));
 $("f").addEventListener("submit",async e=>{
   e.preventDefault();$("err").textContent="";$("go").disabled=true;
   const fields={};IDS.forEach(k=>{const v=$(k).value.trim();if(v)fields[k]=v});
@@ -100,7 +119,7 @@ $("zgo").addEventListener("click",async()=>{
 });
 function step(n){[...$("steps").children].forEach((li,i)=>{li.className=i+1<n?"done":i+1===n?"on":""})}
 function show(o){
-  $("form").hidden=true;$("pay").hidden=false;step(2);
+  $("form").hidden=true;$("pay").hidden=false;$("mn").classList.remove("two");$("pv").hidden=true;step(2);
   $("amt").textContent=$("am2").textContent=o.amount_usdc;$("to").textContent=o.recipient;$("ref").textContent=o.reference;$("open").href=o.pay_url;qr("qr",new QRCode({content:o.pay_url,padding:0,width:220,height:220,join:true,ecl:"L",color:"#000",background:"#fff"}).svg());
   history.replaceState(null,"","#"+o.id);$("again").hidden=true;if(o.swap)showSwap(o.swap);poll(o.id);
 }

@@ -5,40 +5,70 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>For creators · TrueChart</title>
 <meta name="description" content="Update your coin's info on TrueChart for $11 in USDC or ZEC. The verdict is never for sale.">
-<link rel="icon" href="/favicon.svg" type="image/svg+xml"><meta property="og:title" content="For creators · TrueChart"><meta property="og:description" content="Update your coin's info on TrueChart for $11 in USDC or ZEC. The verdict is never for sale."><meta property="og:type" content="website"><link rel="stylesheet" href="/site.css">
-<style>.sample{margin-top:12px;border:1px dashed var(--mute);border-radius:8px;padding:18px}.sl{font:11px var(--mono);letter-spacing:.05em;text-transform:uppercase;color:var(--mute)}.sv{display:flex;align-items:baseline;gap:14px;margin:12px 0 16px;flex-wrap:wrap}.sv b{font:600 13px var(--mono)}.sv span{font:600 34px var(--serif);color:var(--bad)}.sv small{font:13px var(--mono);color:var(--mute)}.sample .note{border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:14px 16px;color:var(--mute)}.sample .lab{font:11px/1.5 var(--mono);letter-spacing:.05em;text-transform:uppercase}.sample .note p{color:var(--ink);margin-top:8px}.sample .nl{display:flex;gap:14px;font:13px var(--mono);text-decoration:underline;text-underline-offset:3px;margin-top:10px}.sample .sc{font:13px var(--mono);color:var(--mute);margin-top:14px}</style>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml"><meta property="og:title" content="For creators · TrueChart"><meta property="og:description" content="Update your coin's info on TrueChart for $11 in USDC or ZEC. The verdict is never for sale."><meta property="og:type" content="website">
+<link rel="stylesheet" href="/site.css">
+<style>
+.wide{max-width:1120px}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:64px;align-items:center}
+.hero h1{font-size:clamp(36px,5vw,58px);max-width:11em}
+.never{margin-top:30px;padding-top:20px;border-top:2px solid var(--ink);max-width:30em}
+.never b{display:block;font:12px var(--mono);letter-spacing:.05em;text-transform:uppercase;color:var(--mute);font-weight:400;margin-bottom:8px}
+.never p{margin:0;font-size:20px;max-width:none}
+.spec{border:1px dashed var(--mute);border-radius:10px;padding:20px 22px 22px}
+.spec .sl{font:11px var(--mono);letter-spacing:.05em;text-transform:uppercase;color:var(--mute)}
+.spec .who{display:flex;align-items:center;gap:12px;margin-top:16px}.spec .who i{width:44px;height:44px;border-radius:50%;background:var(--line);display:grid;place-items:center;font:600 14px var(--mono);color:var(--mute);font-style:normal}
+.spec .who b{font:600 18px var(--serif)}.spec .who small{display:block;font:12px var(--mono);color:var(--mute)}
+.spec .w{font:600 clamp(60px,9vw,96px)/.95 var(--serif);letter-spacing:-.02em;color:var(--bad);margin-top:14px}
+.spec .why{font-size:19px;margin-top:8px;max-width:none}
+.spec .reading{margin-top:18px;border-bottom:0}.spec .rc{padding:10px 8px 6px}.spec .rc{padding-left:8px;padding-right:4px}.spec .rc b{font-size:10px;overflow-wrap:anywhere}.spec .rc span{font-size:9px}
+.note{border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:14px 16px;margin-top:16px;color:var(--mute)}
+.note .lab{font:11px/1.5 var(--mono);letter-spacing:.05em;text-transform:uppercase}.note p{color:var(--ink);margin:8px 0 0;max-width:none}
+.note .nl{display:flex;gap:14px;font:13px var(--mono);text-decoration:underline;text-underline-offset:3px;margin-top:10px}
+.spec .sc{font:13px var(--mono);color:var(--mute);margin-top:14px;max-width:none}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:56px;margin-top:64px}
+.cols h2{margin-top:0}
+@media (max-width:860px){.hero{grid-template-columns:1fr;gap:34px}.cols{grid-template-columns:1fr;gap:0;margin-top:40px}.spec .reading{grid-template-columns:repeat(7,minmax(0,1fr))}.spec .rc b,.spec .rc span{display:none}}
+</style>
 </head>
 <body>
 <header id="hd"><a class="mark" href="/">TrueChart</a></header>
-<div class="page">
+<div class="page wide">
+<div class="hero">
+<div>
 <h1>Your coin's page, kept accurate.</h1>
 <p class="lede">Add your links, image and a 280-character description to your coin's page. $11, paid from your own wallet. No account, no email.</p>
-
-<h2>What it looks like</h2>
-<div class="sample" role="group" aria-label="Sample of a creator's note on a coin page">
+<a class="cta" href="/pay">Update your coin's info</a>
+<div class="never"><b>What is never for sale</b><p>The verdict, the reasons under it, and where a coin appears in the trending list. A paid verdict would make every verdict worthless, so the rule is written into the product.</p></div>
+</div>
+<div class="spec" role="group" aria-label="Sample of a coin page with a creator's note">
 <div class="sl">Sample. Not a real coin.</div>
-<div class="sv"><b>EXAMPLE</b><span>Risky</span><small>Volume far above liquidity.</small></div>
+<div class="who"><i>EX</i><div><b>EXAMPLE</b><small>Solana</small></div></div>
+<div class="w">Risky</div>
+<p class="why">Volume far above liquidity.</p>
+<div class="reading" style="--n:7"><div class="rc"><b>Authority</b><span>clear</span></div><div class="rc"><b>Tokens</b><span>clear</span></div><div class="rc"><b>Top wallets</b><span>clear</span></div><div class="rc"><b>Holders</b><span>clear</span></div><div class="rc"><b>Funder</b><span>clear</span></div><div class="rc"><b>Pool</b><span>clear</span></div><div class="rc flag"><b>Volume</b><span>flagged</span></div></div>
 <div class="note"><div class="lab">Paid note · added by the creator's wallet · not part of the verdict</div><p>Community-run since launch. Dev wallet is locked for 12 months.</p><div class="nl"><span>X</span><span>Website</span><span>Telegram</span></div></div>
 <p class="sc">The note sits below the verdict and its evidence, labelled as paid. It never changes the word.</p>
 </div>
+</div>
 
+<div class="cols">
+<div>
 <h2>What you get</h2>
 <div class="tbl">
 <div class="tr"><b>Links</b><span>X, website and Telegram shown on the coin page</span></div>
 <div class="tr"><b>Image</b><span>Your image link, shown beside the verdict</span></div>
 <div class="tr"><b>Description</b><span>Up to 280 characters, in your words</span></div>
 </div>
-
-<h2>What is never for sale</h2>
-<p>The verdict, the reasons under it, and where a coin appears in the trending list. A paid verdict would make every verdict worthless, so the rule is written into the product.</p>
-
+</div>
+<div>
 <h2>How paying works</h2>
 <ul>
 <li>Pay $11 in USDC on Solana from any wallet, or pay in Zcash and we swap it to USDC through NEAR Intents.</li>
 <li>The update goes live once the payment is final on chain. We re-read the delivery ourselves before marking it paid.</li>
 <li>We store the coin address, amount, transaction and time. Nothing else.</li>
 </ul>
-<a class="cta" href="/pay">Update your coin's info</a>
+</div>
+</div>
 </div>
 <footer id="ft"></footer>
 <script src="/site.js"></script>

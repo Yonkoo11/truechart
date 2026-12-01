@@ -13,30 +13,33 @@ button{height:44px;border:0;border-radius:10px;padding:0 18px;background:var(--i
 button:disabled{opacity:.5;cursor:default}
 main{max-width:760px;width:100%;margin:0 auto;padding:40px 24px 64px}
 #hero{max-width:760px;width:100%;margin:0 auto;padding:12vh 24px 0}#hero:empty{display:none}
-#hero h1{font:600 34px/1.15 var(--serif);letter-spacing:-.01em;max-width:18em;margin-bottom:20px}
+#hero h1{font:600 clamp(34px,5vw,56px)/1.08 var(--serif);letter-spacing:-.015em;max-width:14em;margin-bottom:24px}
 #hero form{max-width:none}#hero input{height:56px;font-size:15px;border-radius:12px}#hero button{height:56px;padding:0 24px;border-radius:12px}
 #hero p{color:var(--mute);font-size:16px;margin-top:12px}
 .home header form{display:none}.home main{padding-top:28px}
 .hint{color:var(--mute);font-size:22px;max-width:26em;margin-top:4vh}
 main.wide{max-width:1120px}
-.res{display:grid;grid-template-columns:340px minmax(0,1fr);gap:56px;align-items:start}
-.rail{position:sticky;top:24px;min-width:0}
-.id{display:flex;gap:14px;align-items:center}.id .nm{font:600 22px/1.2 var(--serif);display:block}
+.head{display:flex;gap:14px;align-items:center}.head .nm{font:600 22px/1.2 var(--serif);display:block}
 .tile{display:inline-grid;place-items:center;border-radius:50%;background:var(--line);color:var(--mute);font:600 20px var(--mono);object-fit:cover;flex:none;width:64px;height:64px}
 .adr{font:13px var(--mono);color:var(--mute);overflow-wrap:anywhere;display:block;margin-top:2px}.adr b{color:var(--ink);font-weight:700}.chain{font:11px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
-.verdict{margin:26px 0 8px;font-size:76px;line-height:1;font-weight:600;letter-spacing:-.02em}
-.verdict.Thin{color:var(--thin)}.verdict.Clear{font-size:76px;font-weight:500;color:var(--ink)}.verdict.Unverified{font-weight:400}
-.sentence{font-size:20px;max-width:30em}
-.strip{display:flex;gap:4px;margin:18px 0 0}.strip i{flex:1;height:10px;border-radius:2px;background:var(--ink)}
-.strip i.flag{background:var(--bad)}.v-Thin .strip i.flag{background:var(--thin)}.strip i.flag.t{background:var(--thin)}.strip i.unread{background:none;border:1px dashed var(--mute)}
+.mast{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px 56px;align-items:end;margin-top:30px;padding-bottom:30px;border-bottom:2px solid var(--ink)}
+.verdict{font-size:clamp(64px,9.5vw,124px);line-height:.95;font-weight:600;letter-spacing:-.02em;margin:0}
+.verdict.Thin{color:var(--thin)}.verdict.Clear{font-weight:500;color:var(--ink)}.verdict.Unverified{font-weight:400}
+.sentence{font-size:21px;max-width:30em}
+.strip{display:none;gap:4px;margin:18px 0 0}.strip i{flex:1;height:10px;border-radius:2px;background:var(--ink)}
+.strip i.flag{background:var(--bad)}.strip i.flag.t{background:var(--thin)}.strip i.unread{background:none;border:1px dashed var(--mute)}
 .cant{margin-top:16px;padding:14px 16px;border:1px solid var(--line);font-size:15px;line-height:1.5}.cant b{display:block;font:12px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin-bottom:6px}
-.lim{font:13px/1.5 var(--mono);color:var(--mute);margin-top:16px;border-left:2px solid var(--line);padding-left:12px}
+.lim{font:13px/1.5 var(--mono);color:var(--mute);margin-top:14px;border-left:2px solid var(--line);padding-left:12px}
 .same{font:13px/1.5 var(--mono);color:var(--ink);margin-top:14px}
-.when{font:12px var(--mono);color:var(--mute);margin-top:16px}
+.when{font:12px var(--mono);color:var(--mute);margin-top:14px}
 .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .share{background:none;border:1px solid var(--line);color:var(--mute);height:34px;padding:0 12px;font:12px var(--mono);border-radius:8px}
 .share:hover{color:var(--ink);border-color:var(--mute)}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:56px;margin-top:34px;align-items:start}.cols.solo{grid-template-columns:minmax(0,1fr)}
+.aside .top{margin-top:0}.aside .note{margin-top:34px}
 .watch{font:13px var(--mono);color:var(--mute);margin:0 0 28px;max-width:56ch}
+.board{display:flex;gap:4px;margin:30px 0 12px}.board a{flex:1;height:22px;border-radius:2px;background:var(--ink);display:block}.board a:hover{outline:2px solid var(--ink);outline-offset:2px}.board a.Risky{background:var(--bad)}.board a.Thin{background:var(--thin)}.board a.Unverified{background:none;border:1px dashed var(--mute)}.bc{font:13px/1.5 var(--mono);color:var(--mute);max-width:60ch}.bc b{color:var(--ink);font-weight:600}
+.home main,.home #hero{max-width:960px}.home .li{grid-template-columns:minmax(0,1fr) 280px 130px 90px}
 .grp{margin-bottom:34px}.grp h2{font:12px var(--mono);color:var(--mute);text-transform:uppercase;letter-spacing:.05em;font-weight:400;display:flex;justify-content:space-between;border-bottom:1px solid var(--ink);padding-bottom:6px}
 .row{display:grid;grid-template-columns:150px minmax(0,1fr) auto;gap:14px;align-items:baseline;padding:13px 0;border-bottom:1px solid var(--line)}
 .k{font:600 13px var(--mono)}
@@ -54,9 +57,9 @@ main.wide{max-width:1120px}
 .li .t div{min-width:0}.li .t b,.li .t small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.li .w small{white-space:normal}.li .t{display:flex;gap:10px;align-items:center;min-width:0}.li img,.li .av{object-fit:cover;width:28px;height:28px;border-radius:50%;background:var(--line);flex:none}.li .av{display:grid;place-items:center;font:600 12px var(--mono);color:var(--mute)}
 .li .w::before{content:"";display:inline-block;width:9px;height:9px;margin-right:8px;vertical-align:1px;border-radius:2px}.li .w.Risky::before{background:var(--bad)}.li .w.Thin::before{background:var(--thin)}.li .w.Unverified::before{border:1px dashed var(--mute)}.li .w.Clear::before{display:none}
 .li .w{font-size:20px;font-weight:600}.li .w.Clear{font-size:16px;font-weight:400;color:var(--mute)}.li .n{font:13px var(--mono);text-align:right}.up,.dn{color:var(--mute)}
-.load{color:var(--ink);font:14px var(--mono);margin-top:24px}.wl{font:13px/1.5 var(--mono);color:var(--mute);margin-top:10px;max-width:56ch;border-left:2px solid var(--line);padding-left:12px}.failbox{border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:6px 18px 18px;max-width:560px;margin-top:24px}.failbox .err{margin:16px 0 12px}
+.load{color:var(--ink);font:14px var(--mono);margin-top:24px}.wl{font:13px/1.5 var(--mono);color:var(--mute);margin-top:10px;max-width:56ch;border-left:2px solid var(--line);padding-left:12px}.failbox{border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:6px 18px 18px;max-width:none;margin-top:24px}.failbox .reading,.wait .reading{margin-top:18px;border-bottom:0}.failbox .err{margin:16px 0 12px}
 .err{color:var(--bad);font:14px var(--mono);margin-top:24px}
-@media (max-width:560px){.li{grid-template-columns:minmax(0,1fr) minmax(100px,42%);gap:6px 12px}.li .t{grid-column:1}.li .w{grid-column:2;grid-row:1}.li .n{grid-column:1/3;text-align:left;display:flex;gap:10px;align-items:baseline}.li .n small{display:inline}.li .hide{display:none}header{padding:12px 16px}.mark{display:none}.home .mark{display:block}main{padding:28px 16px 48px}#hero{padding:8vh 16px 0}#hero h1{font-size:28px}.hint{font-size:19px}.res{grid-template-columns:1fr;gap:28px}.rail{position:static}.verdict,.verdict.Clear{font-size:60px}.sentence{font-size:19px}.row{grid-template-columns:minmax(0,1fr) auto;gap:2px 12px}.row .k{grid-column:1}.row .src{grid-row:1;grid-column:2}.row .v{grid-column:1/3}}
+@media (max-width:560px){.li{grid-template-columns:minmax(0,1fr) minmax(100px,42%);gap:6px 12px}.li .t{grid-column:1}.li .w{grid-column:2;grid-row:1}.li .n{grid-column:1/3;text-align:left;display:flex;gap:10px;align-items:baseline}.li .n small{display:inline}.li .hide{display:none}header{padding:12px 16px}.mark{display:none}.home .mark{display:block}main{padding:28px 16px 48px}#hero{padding:8vh 16px 0}#hero h1{font-size:28px}.hint{font-size:19px}.mast{grid-template-columns:1fr;gap:14px;margin-top:22px;padding-bottom:24px}.reading{display:none}.strip{display:flex}.cols{grid-template-columns:minmax(0,1fr);gap:28px;margin-top:26px}.verdict,.verdict.Clear{font-size:60px}.sentence{font-size:19px}.home .li{grid-template-columns:minmax(0,1fr) minmax(100px,42%)}.row{grid-template-columns:minmax(0,1fr) auto;gap:2px 12px}.row .k{grid-column:1}.row .src{grid-row:1;grid-column:2}.row .v{grid-column:1/3}}
 @media (prefers-reduced-motion:no-preference){.verdict,.sentence{animation:in .25s var(--ease) both}@keyframes in{from{opacity:0;transform:translateY(4px)}}}
 [hidden]{display:none}
 .top{margin-top:36px}.top h2{font:12px var(--mono);color:var(--mute);text-transform:uppercase;letter-spacing:.04em;font-weight:400;margin-bottom:8px}
@@ -107,28 +110,32 @@ function rows(d){
   return R}
 const addrEl=a=>{const s=el("span","adr");s.append(el("b",null,a.slice(0,4)),document.createTextNode(a.slice(4,-4)),el("b",null,a.slice(-4)));return s};
 const utc=()=>new Date().toISOString().slice(11,16)+" UTC";
-function tile(sym,src){const s=el("span","tile",(sym||"?").slice(0,2).toUpperCase());if(src){const im=new Image();im.alt="";im.className="tile";im.onload=()=>{if(im.naturalWidth>1)s.replaceWith(im)};im.src=src}return s}
+function tile(sym,src){const s=el("span","tile",(sym||"?").slice(0,2).toUpperCase());if(src){const im=new Image();im.alt="";im.referrerPolicy="no-referrer";im.className="tile";im.onload=()=>{if(im.naturalWidth>1)s.replaceWith(im)};im.src=src}return s}
 function show(d,me){
-  out.replaceChildren();out.classList.add("wide");const t=d.detail,sol=d.chain==="solana",R=rows(d),res=el("div","res v-"+d.verdict),rail=el("aside","rail"),main=el("div");
+  out.replaceChildren();out.classList.add("wide");const t=d.detail,sol=d.chain==="solana",R=rows(d),res=el("div","res v-"+d.verdict);
   document.title=(t.symbol?t.symbol+" · ":"")+(d.verdict==="Clear"?"no flags":d.verdict)+" · TrueChart";
-  const id=el("div","id"),nm=el("div"),tl=tile(t.symbol,null);nm.append(el("b","nm",t.symbol||"Unknown token"),addrEl(d.address),el("span","chain",sol?"Solana":"NEAR"));id.append(tl,nm);
-  const why=lead(d,R.filter(x=>x.st==="clear"&&x.src!=="ESTIMATE").length);rail.append(id,el("div","verdict "+d.verdict,disp(d.verdict)),el("p","sentence",why));
-  if(sol){const st=el("div","strip");st.setAttribute("role","img");st.setAttribute("aria-label",R.length+" checks: "+R.filter(x=>x.st==="clear").length+" clear, "+R.filter(x=>x.st==="flag").length+" flagged, "+R.filter(x=>x.st==="unread").length+" not read");R.filter(x=>x.src!=="ESTIMATE").forEach(x=>st.append(el("i",x.st+(x.tone?" "+x.tone:""))));rail.append(st)}
-  const un=R.filter(x=>x.st==="unread").map(x=>x.k.toLowerCase());
-  if(sol&&d.verdict==="Clear"){const c=el("div","cant");c.append(el("b",null,"What this cannot see"),el("span",null,"Whether the pool's liquidity can be pulled, sell taxes or honeypots, who the creator is and what they launched before, and early buyers who did not share a funder."));rail.append(c)}
-  if(un.length)rail.append(el("p","lim","Could not read: "+un.join(", ")+"."));
-  const same=el("p","same");same.hidden=true;rail.append(same);
-  const when=utc();rail.append(el("p","when","Fetched "+when));
+  const head=el("div","head"),nm=el("div"),tl=tile(t.symbol,null);nm.append(el("b","nm",t.symbol||"Unknown token"),addrEl(d.address),el("span","chain",sol?"Solana":"NEAR"));head.append(tl,nm);
+  const chk=R.filter(x=>x.src!=="ESTIMATE"),why=lead(d,R.filter(x=>x.st==="clear"&&x.src!=="ESTIMATE").length),un=R.filter(x=>x.st==="unread").map(x=>x.k.toLowerCase());
+  const mast=el("div","mast"),mr=el("div");mast.append(el("div","verdict "+d.verdict,disp(d.verdict)),mr);mr.append(el("p","sentence",why));
+  const cnt=k=>chk.filter(x=>x.st===k).length;
+  if(sol){const st=el("div","strip");st.setAttribute("role","img");st.setAttribute("aria-label",chk.length+" checks: "+cnt("clear")+" clear, "+cnt("flag")+" flagged, "+cnt("unread")+" not read");chk.forEach(x=>st.append(el("i",x.st+(x.tone?" "+x.tone:""))));mr.append(st)}
+  if(sol&&d.verdict==="Clear"){const c=el("div","cant");c.append(el("b",null,"What this cannot see"),el("span",null,"Whether the pool's liquidity can be pulled, sell taxes or honeypots, who the creator is and what they launched before, and early buyers who did not share a funder."));mr.append(c)}
+  if(un.length)mr.append(el("p","lim","Could not read: "+un.join(", ")+"."));
+  const same=el("p","same");same.hidden=true;mr.append(same);
+  const when=utc();mr.append(el("p","when","Fetched "+when));
   const bt=el("div","btns"),sh=el("button","share","Copy link"),tx=el("button","share","Copy as text");
   const copy=(b,txt,label)=>{b.onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(txt()).then(()=>{b.textContent="Copied";setTimeout(()=>{b.textContent=label},1500)},()=>{})}};
   copy(sh,()=>location.href,"Copy link");
   copy(tx,()=>(t.symbol?t.symbol+" ":"")+d.address+"\n"+disp(d.verdict)+". "+why+(un.length?" Could not read: "+un.join(", ")+".":"")+"\nFetched "+when+" · "+location.href,"Copy as text");
-  bt.append(sh,tx);rail.append(bt);
-  if(d.liq_prev)main.append(el("p","watch","Liquidity fell from "+money(d.liq_prev.usd)+" to "+money(t.vendor.liquidity_usd)+" in the last "+(d.liq_prev.age_s<5400?Math.max(1,Math.round(d.liq_prev.age_s/60))+" minutes":Math.round(d.liq_prev.age_s/3600)+" hours")+". Not part of the verdict; a pool draining this fast is worth a look."));
-  else if(sol&&t.vendor&&t.vendor.liquidity_usd>0&&t.vendor.liquidity_usd<10000)main.append(el("p","watch","A pool this small moves a lot on any trade."));
+  bt.append(sh,tx);mr.append(bt);
+  res.append(head,mast);
+  if(sol){const rd=el("div","reading");rd.style.setProperty("--n",chk.length);chk.forEach(x=>{const c=el("div","rc "+x.st+(x.tone?" "+x.tone:""));c.append(el("b",null,x.k),el("span",null,x.st==="unread"?"not read":x.st==="flag"?"flagged":"clear"));rd.append(c)});res.append(rd)}
+  const cols=el("div","cols"),left=el("div"),aside=el("aside","aside");
+  if(d.liq_prev)left.append(el("p","watch","Liquidity fell from "+money(d.liq_prev.usd)+" to "+money(t.vendor.liquidity_usd)+" in the last "+(d.liq_prev.age_s<5400?Math.max(1,Math.round(d.liq_prev.age_s/60))+" minutes":Math.round(d.liq_prev.age_s/3600)+" hours")+". Not part of the verdict; a pool draining this fast is worth a look."));
+  else if(sol&&t.vendor&&t.vendor.liquidity_usd>0&&t.vendor.liquidity_usd<10000)left.append(el("p","watch","A pool this small moves a lot on any trade."));
   (d.verdict==="Unverified"?[["Flagged","flag","f"],["Not read","unread","u"],["Clear","clear","c"]]:[["Flagged","flag","f"],["Clear","clear","c"],["Not read","unread","u"]]).forEach(([h,s,c])=>{const rs=R.filter(x=>x.st===s);if(!rs.length)return;
     const g=el("section","grp "+c),hh=el("h2");hh.append(el("span",null,h),el("span",null,String(rs.length)));g.append(hh);
-    rs.forEach(x=>{const r=el("div","row"+(x.tone?" "+x.tone:""));r.append(el("div","k",x.k));const v=el("div","v",x.v);if(x.sub)v.append(el("small",null,x.sub));r.append(v,el("span","src",x.src));g.append(r)});main.append(g)});
+    rs.forEach(x=>{const r=el("div","row"+(x.tone?" "+x.tone:""));r.append(el("div","k",x.k));const v=el("div","v",x.v);if(x.sub)v.append(el("small",null,x.sub));r.append(v,el("span","src",x.src));g.append(r)});left.append(g)});
   if(sol&&t.top_holders&&t.top_holders.length){const tp=el("section","top");tp.append(el("h2",null,"Biggest wallets (pool excluded; full bar = 10% of supply)"));
     const mx=10;
     const linked=new Set(((t.clusters&&t.clusters.clusters)||[]).filter(c=>!c.funder_busy).flatMap(c=>c.members||[]));
@@ -137,30 +144,36 @@ function show(d,me){
       const wc=el("div");wc.append(a);if(linked.has(x.wallet))wc.append(el("span","lk"," · same funder as the flagged group"));r.append(el("span","r",String(i+1)),wc,el("span","p",pct(x.pct)),el("span"),b);tp.append(r)});
     const rest=t.top_holders.slice(5).reduce((a,x)=>a+x.pct,0);tp.append(el("p","gap","Wallets 6 to 10 together: "+pct(rest)));
     const grp=((t.clusters&&t.clusters.clusters)||[]).filter(c=>!c.funder_busy&&c.tight),inGrp=grp.reduce((n,c)=>n+c.wallets,0),shown=t.top_holders.slice(0,5).filter(x=>linked.has(x.wallet)).length;
-    if(inGrp>shown)tp.append(el("p","gap",(inGrp-shown)+" more of the flagged wallets are not in this list of five."));main.append(tp)}
+    if(inGrp>shown)tp.append(el("p","gap",(inGrp-shown)+" more of the flagged wallets are not in this list of five."));aside.append(tp)}
   const ni=(t.not_checked||[]);
-  main.append(el("p","gap",(d.verdict==="Clear"?"No flags means none of our checks fired. It is not a promise the coin is safe. ":"")+(ni.length?"Not checked: "+ni.join(", ")+". NEAR never gets Clear. ":"")+"Wallet, authority and funder facts are read from the chain; pool size and volume are market data. Funder and concentration flags are exploratory: exchanges, treasuries and staking contracts can look like clusters."));
-  res.append(rail,main);out.append(res);
-  if(sol)extras(d,tl,same,main,me)}
-async function extras(d,tl,same,main,me){
+  left.append(el("p","gap",(d.verdict==="Clear"?"No flags means none of our checks fired. It is not a promise the coin is safe. ":"")+(ni.length?"Not checked: "+ni.join(", ")+". NEAR never gets Clear. ":"")+"Wallet, authority and funder facts are read from the chain; pool size and volume are market data. Funder and concentration flags are exploratory: exchanges, treasuries and staking contracts can look like clusters."));
+  if(!aside.childNodes.length&&!sol)cols.classList.add("solo");
+  cols.append(left,aside);res.append(cols);out.append(res);
+  if(sol)extras(d,tl,same,aside,me)}
+async function extras(d,tl,same,aside,me){
   const live=()=>me===seq;
   try{const L=(await (await fetch("/api/list")).json()).rows||[],sym=d.detail.symbol;
     if(!live())return;
     const mm=L.find(x=>x.mint===d.address);if(mm&&mm.image)tl.replaceWith(tile(sym,mm.image));
     const o=sym?L.filter(x=>x.symbol===sym&&x.mint!==d.address).length:0;
     if(o){same.textContent="Trending also lists "+o+" other coin"+(o>1?"s":"")+" named "+sym+". A name is not an identity: compare the bold ends of the address.";same.hidden=false}}catch(e){}
-  try{const r=await fetch("/api/profile/"+encodeURIComponent(d.address));if(!r.ok)return;const p=await r.json(),f=p.fields||{};if(!live())return;
+  try{const r=await fetch("/api/profile/"+encodeURIComponent(d.address));if(!r.ok)return;const p=await r.json(),f=p.fields||{};if(!live())return;if(/^https:\/\//.test(f.image||"")&&tl.isConnected)tl.replaceWith(tile(d.detail.symbol,f.image));
     const n=el("section","note");n.append(el("div","lab","Paid note · "+(p.by_creator_wallet?"added by the creator's wallet":"added by a wallet we could not match to the creator")+" · not part of the verdict"));
     if(f.description)n.append(el("p",null,f.description));
     const ls=el("div","nl");[["twitter","X"],["website","Website"],["telegram","Telegram"]].forEach(([k,l])=>{if(/^https:\/\//.test(f[k]||"")){const a=el("a",null,l);a.href=f[k];a.target="_blank";a.rel="noopener noreferrer nofollow";ls.append(a)}});
     if(ls.childNodes.length)n.append(ls);
-    if(n.childNodes.length>1){main.append(n)}}catch(e){}}
+    if(n.childNodes.length>1){aside.append(n)}}catch(e){}}
 const money=n=>n==null?"-":n>=1e6?"$"+(n/1e6).toPrecision(3)+"M":n>=1e3?"$"+(n/1e3).toPrecision(3)+"K":"$"+Math.round(n);
 const px=p=>p>=0.01?"$"+p.toFixed(4):p>=1e-6?"$"+p.toFixed(6).replace(/0+$/,""):"$"+p.toExponential(1);
 const ch=n=>{const e=el("span",n>0?"up":n<0?"dn":"",n==null?"-":(n>0?"+":"")+n.toFixed(1)+"%");return e};
+function board(rows){const old=$("bd");if(old)old.remove();const old2=$("bc");if(old2)old2.remove();
+  const bd=el("div","board");bd.id="bd";rows.forEach(r=>{const a=el("a",r.verdict);a.href="/coin/"+r.mint;a.title=r.symbol+": "+(r.verdict==="Clear"?"no flags":r.verdict);a.setAttribute("aria-label",a.title);a.addEventListener("click",e=>{e.preventDefault();$("a").value=r.mint;run(r.mint)});bd.append(a)});
+  const n=k=>rows.filter(r=>r.verdict===k).length,rk=n("Risky"),th=n("Thin"),un=n("Unverified"),nf=n("Clear");
+  const cp=el("p","bc");cp.id="bc";const bt=el("b",null,rk+" of "+rows.length);cp.append(bt,document.createTextNode(" trending coins are Risky"+(th?", "+th+" Thin":"")+(un?", "+un+" Unverified":"")+". "+nf+" raised no flag, which is not the same as safe."));
+  $("list").before(bd,cp)}
 async function loadList(){
   try{const d=await (await fetch("/api/list")).json();if(!d.rows.length){$("lh").textContent="Trending list is loading, back in a minute";$("list").hidden=false;return}
-    const box=$("rows");box.replaceChildren();
+    const box=$("rows");box.replaceChildren();board(d.rows);
     d.rows.forEach(r=>{const a=el("a","li");a.href="/coin/"+r.mint;
       const t=el("div","t"),i=el("div","av",(r.symbol||"?").slice(0,2).toUpperCase());if(r.image){const im=new Image();im.alt="";im.onload=()=>{if(im.naturalWidth>1)i.replaceWith(im)};im.src=r.image}
       const nm=el("div");const dup=d.rows.filter(x=>x.symbol===r.symbol).length>1,ad=r.mint.slice(0,4)+"…"+r.mint.slice(-4);nm.append(el("b",null,r.symbol),el("small",null,r.name&&r.name!==r.symbol?(dup?ad+" · "+r.name:r.name):ad));t.append(i,nm);
@@ -170,12 +183,14 @@ async function loadList(){
       a.append(t,w,pr,h);a.addEventListener("click",e=>{e.preventDefault();$("a").value=r.mint;run(r.mint)});box.append(a)});
     $("lh").textContent="Trending now · a blank means none of our checks raised a flag, not that the coin is safe";$("list").hidden=false}
   catch(e){}}
-function wait(){const b=el("div","wait");b.append(el("p","load","Reading the chain. This can take several seconds."),el("p","wl","Reading: authorities and token extensions, the biggest wallets, holder count, who funded them, pool depth, 24h volume."),el("p","wl","If one of these cannot be read, the page will say so instead of guessing."));out.replaceChildren(b)}
-function fail(msg,a){const b=el("div","failbox");b.append(el("p","err",msg));const r=el("button","share","Try again");r.onclick=()=>run(a);b.append(r);out.replaceChildren(b)}
+const NAMES=["Authorities","Token extensions","Concentration","Holders","Same funder","Pool","Volume vs pool"];
+const cells=(txt)=>{const rd=el("div","reading");rd.style.setProperty("--n",NAMES.length);NAMES.forEach(n=>{const x=el("div","rc unread");x.append(el("b",null,n),el("span",null,txt));rd.append(x)});return rd};
+function wait(a){const b=el("div","wait");b.append(el("p","load","Reading the chain. This can take several seconds."));if(a.indexOf(".")<0)b.append(cells("reading"));b.append(el("p","wl","If one of these cannot be read, the page will say so instead of guessing."));out.classList.add("wide");out.replaceChildren(b)}
+function fail(msg,a){const b=el("div","failbox");b.append(el("p","err",msg));if(a.indexOf(".")<0)b.append(cells("not read"));out.classList.add("wide");const r=el("button","share","Try again");r.onclick=()=>run(a);b.append(r);out.replaceChildren(b)}
 let seq=0;
 async function run(a){
   a=a.trim();if(!a)return;const me=++seq;dock(false);out.classList.remove("wide");history.replaceState(null,"","/coin/"+encodeURIComponent(a));
-  $("go").disabled=true;wait();
+  $("go").disabled=true;wait(a);
   try{const r=await fetch("/api/check/"+encodeURIComponent(a));const d=await r.json();
     if(!r.ok){fail(r.status===400?"That is not a Solana mint or a NEAR account.":r.status===429?"Too many checks from here. Try again later.":"The chain read failed. Nothing was guessed.",a)}
     else if(me===seq)show(d,me)}
