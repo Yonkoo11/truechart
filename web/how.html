@@ -8,39 +8,42 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml"><meta property="og:title" content="How it works · TrueChart"><meta property="og:description" content="What TrueChart checks on a coin, the exact rules behind Risky, Thin and No flags, and what our own back-test found."><meta property="og:type" content="website">
 <link rel="stylesheet" href="/site.css">
 <style>
-.wide{max-width:1120px}
-.wide h1{font-size:clamp(34px,5vw,56px);max-width:16em}
-.sec{margin-top:64px}.sec>h2{margin-top:0}
-.how .reading{margin-top:30px;border-top:2px solid var(--ink);border-bottom:0}
-.how .rc{cursor:pointer;padding-top:14px;padding-bottom:16px}.how .rc:hover{background:var(--panel)}
-.how .rc[aria-selected=true]{background:var(--panel);box-shadow:inset 0 -2px 0 var(--ink)}
-.how .rc span{text-transform:none;letter-spacing:0;font:12px/1.35 var(--mono)}
-.key{display:flex;gap:20px;flex-wrap:wrap;margin:0 0 -8px;font:12px var(--mono);color:var(--mute)}.key span{display:inline-flex;align-items:center;gap:7px}
-.sw{display:inline-block;width:22px;height:8px;border-radius:2px;background:var(--bad)}.sw.t{background:var(--thin)}
-.panel{margin-top:0;padding:26px 28px 28px;background:var(--panel);border:1px solid var(--line);border-top:0;border-radius:0 0 8px 8px}
-.panel .tag{font:12px var(--mono);letter-spacing:.05em;text-transform:uppercase;color:var(--mute)}
-.panel .rule{font-size:clamp(22px,3vw,30px);line-height:1.25;margin-top:10px;max-width:30em}
-.panel small{display:block;font:13px/1.55 var(--mono);color:var(--mute);margin-top:12px;max-width:62ch}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:48px;margin-top:40px}
-.two h3{font:12px var(--mono);color:var(--mute);text-transform:uppercase;letter-spacing:.05em;font-weight:400;border-bottom:1px solid var(--ink);padding-bottom:6px}
-.two p{margin-top:14px;max-width:34em}
-.figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:26px;border-top:2px solid var(--ink);border-bottom:1px solid var(--line)}
-.fig{padding:22px 20px 22px 0}.fig+.fig{padding-left:20px;border-left:1px solid var(--line)}
-.fig b{display:block;font:600 clamp(40px,5.6vw,72px)/1 var(--serif);letter-spacing:-.02em}
-.fig.bad b{color:var(--bad)}.fig span{display:block;font:12px/1.4 var(--mono);color:var(--mute);margin-top:10px;max-width:18em}
-.tw{display:grid;grid-template-columns:1fr 1fr;gap:48px;margin-top:30px;align-items:start}.test{max-width:none}.test p{max-width:none;margin-top:0;font-size:19px}.test small{display:block;font:13px/1.55 var(--mono);color:var(--mute);margin-top:8px}.test+.test{margin-top:26px}
-.gaps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:20px}.gaps .dash{font-size:17px;color:var(--ink);min-height:96px}.gaps .dash b{display:block;font:11px var(--mono);letter-spacing:.05em;text-transform:uppercase;color:var(--mute);margin-bottom:8px;font-weight:400}
-.dash.rug{margin-top:0}.dash.rug b{display:block;font:11px var(--mono);letter-spacing:.05em;text-transform:uppercase;font-weight:400;margin-bottom:8px}.dash.rug p{color:var(--ink);font-size:19px;margin:0;max-width:none}.dash.rug small{display:block;font:13px/1.55 var(--mono);margin-top:8px}
-@media (max-width:860px){.how .reading{grid-template-columns:repeat(2,minmax(0,1fr))!important}.how .rc{border-left:0;border-top:1px solid var(--line);padding-left:0}.how .rc:nth-child(odd){padding-right:12px}.how .rc:nth-child(even){padding-left:12px;border-left:1px solid var(--line)}.panel{border-top:1px solid var(--line);border-radius:8px;margin-top:14px;padding:20px}.two,.tw{grid-template-columns:1fr;gap:28px}.figs{grid-template-columns:1fr 1fr}.fig:nth-child(3){padding-left:0;border-left:0}.fig:nth-child(n+3){border-top:1px solid var(--line)}.fig:nth-child(4){border-left:1px solid var(--line)}.gaps{grid-template-columns:1fr}}
+.intro{padding:88px 0 64px}.intro .h1{max-width:13em}.intro .lede{margin-top:24px}
+.key{display:flex;gap:28px;flex-wrap:wrap;font:600 13px var(--mono);letter-spacing:.05em;text-transform:uppercase;color:var(--mute);margin-bottom:22px}.key span{display:inline-flex;align-items:center;gap:9px}
+.sw{display:inline-block;width:28px;height:10px;border-radius:2px;background:var(--bad)}.sw.t{background:var(--thin)}
+.how .reading{border-top:2px solid var(--ink)}
+.how .rc{cursor:pointer;padding:30px 20px 32px}.how .rc:hover{background:var(--panel)}
+.how .rc b{font-size:16px}
+.how .rc span{text-transform:none;letter-spacing:0;font:14px/1.35 var(--mono);font-weight:400}
+.how .rc[aria-selected=true]{background:var(--panel);box-shadow:var(--sh);border-radius:0 0 12px 12px}
+.panel{margin-top:24px;padding:40px 44px 44px}
+.panel .tag{font:600 13px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+.panel .rule{font:600 clamp(28px,3.4vw,46px)/1.15 var(--serif);letter-spacing:-.015em;margin-top:14px;max-width:24em}
+.panel small{display:block;font:15px/1.6 var(--mono);color:var(--mute);margin-top:18px;max-width:64ch}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:64px;margin-top:72px}
+.two h3{font:600 13px var(--mono);color:var(--mute);text-transform:uppercase;letter-spacing:.06em;border-bottom:2px solid var(--ink);padding-bottom:10px}
+.two p{margin-top:18px;font-size:21px;line-height:1.5;max-width:30em}
+.sech{display:flex;align-items:baseline;gap:20px;justify-content:space-between;flex-wrap:wrap}
+.figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:48px;border-top:2px solid var(--ink)}
+.fig{padding:32px 24px 8px 0}.fig+.fig{padding-left:28px;border-left:1px solid var(--line)}
+.fig b{display:block;font:600 clamp(56px,7.6vw,116px)/.95 var(--serif);letter-spacing:-.03em}
+.fig.bad b{color:var(--bad)}.fig span{display:block;font:15px/1.45 var(--mono);color:var(--mute);margin-top:16px;max-width:17em}
+.tw{display:grid;grid-template-columns:1.2fr 1fr;gap:64px;margin-top:72px;align-items:start}
+.test p{font:400 clamp(22px,2.2vw,28px)/1.35 var(--serif);max-width:none;margin:0}.test small{display:block;font:15px/1.6 var(--mono);color:var(--mute);margin-top:16px}
+.dash.rug b{display:block;font:600 12px var(--mono);letter-spacing:.06em;text-transform:uppercase;margin-bottom:10px}.dash.rug p{color:var(--ink);font-size:24px;line-height:1.3;margin:0}.dash.rug small{display:block;font:14px/1.6 var(--mono);margin-top:12px}
+.gaps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:36px}.gaps .dash{font-size:21px;line-height:1.4;color:var(--ink);min-height:150px}.gaps .dash b{display:block;font:600 12px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin-bottom:12px}
+@media (max-width:900px){.intro{padding:48px 0 40px}.how .reading{grid-template-columns:repeat(2,minmax(0,1fr))!important}.how .rc{border-left:0;border-top:1px solid var(--line);padding:22px 14px}.how .rc:nth-child(even){border-left:1px solid var(--line);padding-left:18px}.panel{padding:26px 22px 28px}.two,.tw{grid-template-columns:1fr;gap:32px;margin-top:48px}.figs{grid-template-columns:1fr 1fr}.fig:nth-child(3){padding-left:0;border-left:0}.fig:nth-child(n+3){border-top:1px solid var(--line)}.fig:nth-child(4){border-left:1px solid var(--line)}.gaps{grid-template-columns:1fr}}
 </style>
 </head>
 <body class="how">
 <header id="hd"><a class="mark" href="/">TrueChart</a></header>
-<div class="page wide">
-<h1>One word per coin, and the rules behind it.</h1>
+<div class="grow">
+<section class="intro"><div class="wrap">
+<h1 class="h1">One word per coin, and the rules behind it.</h1>
 <p class="lede">Our checks use chain reads plus market data for liquidity and volume. We do not sell verdicts and we do not rank by payment.</p>
+</div></section>
 
-<section class="sec" id="rules">
+<section class="band sec s" id="rules"><div class="wrap">
 <div class="key"><span><i class="sw"></i>can make a coin Risky</span><span><i class="sw t"></i>can make a coin Thin</span><span>Pick a check to read its rule.</span></div>
 <div class="reading" id="cells" role="tablist" aria-label="The seven checks" style="--n:7">
 <button class="rc hi" role="tab" aria-selected="true" aria-controls="p0" data-p="0"><b>Authorities</b><span>Risky if set</span></button>
@@ -52,22 +55,22 @@
 <button class="rc hi" role="tab" aria-selected="false" aria-controls="p6" data-p="6"><b>Volume vs pool</b><span>Risky if hollow</span></button>
 </div>
 
-<div class="panel" id="p0" role="tabpanel"><div class="tag">Risky: any one of these</div><p class="rule">Authority: The mint or freeze authority is still set</p><small>The creator can print more supply or freeze your tokens.</small></div>
-<div class="panel" id="p1" role="tabpanel" hidden><div class="tag">Risky: any one of these</div><p class="rule">Token extension: A token-program extension can move, block or tax tokens</p><small>For example a permanent delegate, a transfer hook, a pause switch, accounts that start frozen, or a fee of 10% or more. Not part of our pre-registered test; added later.</small></div>
-<div class="panel" id="p2" role="tabpanel" hidden><div class="tag">Risky: any one of these</div><p class="rule">Concentration: The top 10 wallets hold more than 50%</p><small>The pool and the vault wallets of known pool programs are left out. Other program-held wallets stay counted and are shown.</small></div>
-<div class="panel" id="p3" role="tabpanel" hidden><div class="tag">Thin: no red flag, but little to stand on</div><p class="rule">Few holders: Fewer than 100 holders</p></div>
-<div class="panel" id="p4" role="tabpanel" hidden><div class="tag">Risky: any one of these</div><p class="rule">Same funder: 5+ top holders, or 10%+ of supply, funded by one wallet within 10 minutes</p><small>Found by following the SOL back through the same transaction. Busy exchange-like funders are ignored. Exploratory.</small></div>
-<div class="panel" id="p5" role="tabpanel" hidden><div class="tag">Thin: no red flag, but little to stand on</div><p class="rule">Shallow pool: Under 1 real SOL in the pool</p></div>
-<div class="panel" id="p6" role="tabpanel" hidden><div class="tag">Risky: any one of these</div><p class="rule">Hollow volume: 24h volume is over 50 times a pool under $50K</p><small>Volume from the vendor, Solana Tracker. Churn at that ratio is rarely real demand.</small></div>
+<div class="card panel" id="p0" role="tabpanel"><div class="tag">Risky: any one of these</div><p class="rule">Authority: The mint or freeze authority is still set</p><small>The creator can print more supply or freeze your tokens.</small></div>
+<div class="card panel" id="p1" role="tabpanel" hidden><div class="tag">Risky: any one of these</div><p class="rule">Token extension: A token-program extension can move, block or tax tokens</p><small>For example a permanent delegate, a transfer hook, a pause switch, accounts that start frozen, or a fee of 10% or more. Not part of our pre-registered test; added later.</small></div>
+<div class="card panel" id="p2" role="tabpanel" hidden><div class="tag">Risky: any one of these</div><p class="rule">Concentration: The top 10 wallets hold more than 50%</p><small>The pool and the vault wallets of known pool programs are left out. Other program-held wallets stay counted and are shown.</small></div>
+<div class="card panel" id="p3" role="tabpanel" hidden><div class="tag">Thin: no red flag, but little to stand on</div><p class="rule">Few holders: Fewer than 100 holders</p></div>
+<div class="card panel" id="p4" role="tabpanel" hidden><div class="tag">Risky: any one of these</div><p class="rule">Same funder: 5+ top holders, or 10%+ of supply, funded by one wallet within 10 minutes</p><small>Found by following the SOL back through the same transaction. Busy exchange-like funders are ignored. Exploratory.</small></div>
+<div class="card panel" id="p5" role="tabpanel" hidden><div class="tag">Thin: no red flag, but little to stand on</div><p class="rule">Shallow pool: Under 1 real SOL in the pool</p></div>
+<div class="card panel" id="p6" role="tabpanel" hidden><div class="tag">Risky: any one of these</div><p class="rule">Hollow volume: 24h volume is over 50 times a pool under $50K</p><small>Volume from the vendor, Solana Tracker. Churn at that ratio is rarely real demand.</small></div>
 
 <div class="two">
 <div><h3>No flags</h3><p>(Shown as "Clear" in our data and test results below.) None of the checks above fired. That is all it says. It is not a promise the coin is safe, and the evidence below is why we keep it quiet on the page.</p></div>
 <div><h3>NEAR tokens</h3><p>For a NEAR token contract we read whether anyone still holds a full-access key and whether it exports mint or upgrade functions. The answer is Risky or Unverified, never Clear, because holders, pool depth and creator history are not checked yet.</p></div>
 </div>
-</section>
+</div></section>
 
-<section class="sec" id="tests">
-<h2>What our own tests found</h2>
+<section class="inv sec" id="tests"><div class="wrap">
+<h2 class="h2">What our own tests found</h2>
 <div class="figs" aria-label="Test figures">
 <div class="fig"><b>1,072</b><span>coins re-read a day later</span></div>
 <div class="fig"><b>3.8%</b><span>base rate we had to beat</span></div>
@@ -77,17 +80,17 @@
 <div class="tw"><div class="test"><p>Price collapse: On 1,072 coins re-read a day later, only the hollow-volume check beat the base rate (3.8%), on 4 cases.</p><small>Concentration and few-holders fell below the base rate. Our Clear was 69% "bad" on 16 coins. That label measures price and pool collapse, which popular coins suffer most. It is not a rug label.</small></div>
 <div class="dash rug"><b>Not read yet</b><p>Rug test: Running now, pre-registered before any outcome</p><small>A rug is the top 10 holders' balances falling 50%+ or the pool losing 90%+, 24 hours on. Results will be added here when it finishes.</small></div>
 </div>
-</section>
+</div></section>
 
-<section class="sec" id="not">
-<h2>What is not checked</h2>
+<section class="sec" id="not"><div class="wrap">
+<h2 class="h2">What is not checked</h2>
 <div class="gaps">
 <div class="dash"><b>Not read</b>Whether the team will sell later, or whether the story is true.</div>
 <div class="dash"><b>Not read</b>Rugs that unfold over days rather than hours.</div>
 <div class="dash"><b>Not read</b>Exchange and treasury wallets can look like clusters. We say so wherever a cluster flag shows.</div>
 </div>
 <a class="cta" href="/">Check a coin</a>
-</section>
+</div></section>
 </div>
 <footer id="ft"></footer>
 <script src="/site.js"></script>
