@@ -48,4 +48,4 @@ footer .fl{display:grid;grid-template-columns:1fr 1fr;gap:12px 24px;font:14px va
 .dash{border:1px dashed var(--mute);border-radius:12px;padding:22px 24px;color:var(--mute)}
 [hidden]{display:none}
 @media (max-width:900px){header{padding:0 20px}footer .fw{grid-template-columns:1fr;padding:0 20px}.wrap{padding:0 20px}.sec{padding:56px 0}}
-@media (max-width:560px){header{height:60px}header nav{display:none}header .hf{max-width:none}footer{padding:40px 0}}
+@media (max-width:560px){header{height:auto;position:static;flex-wrap:wrap;gap:6px 12px;padding:12px 20px 14px}header .mark{order:1;flex:1}header nav{order:2;flex-basis:100%;margin-left:0;justify-content:space-between;gap:12px;font-size:14px;border-top:1px solid var(--line);padding-top:8px;margin-top:2px}header nav a{padding:8px 0}header .hf,header form{order:3;flex-basis:100%;max-width:none}footer{padding:40px 0}}
