@@ -47,7 +47,18 @@ main.wide{max-width:1120px}
 .cols{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:56px;margin-top:34px;align-items:start}.cols.solo{grid-template-columns:minmax(0,1fr)}
 .aside .top{margin-top:0}.aside .note{margin-top:34px}
 .watch{font:13px var(--mono);color:var(--mute);margin:0 0 28px;max-width:56ch}
-.board{display:flex;gap:4px;margin:30px 0 12px}.board a{flex:1;height:22px;border-radius:2px;background:var(--ink);display:block}.board a:hover{outline:2px solid var(--ink);outline-offset:2px}.board a.Risky{background:var(--bad)}.board a.Thin{background:var(--thin)}.board a.Unverified{background:none;border:1px dashed var(--mute)}.bc{font:400 clamp(20px,2.6vw,28px)/1.25 var(--serif);color:var(--mute);max-width:26em}.bc b,.bc a{color:var(--ink);font-weight:600}.bc a{text-decoration:underline;text-underline-offset:4px}
+.wall{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:34px 0 18px}
+.wall a{display:flex;flex-direction:column;justify-content:space-between;min-height:96px;padding:12px 14px;border-radius:6px;border:1px solid var(--line);color:var(--ink);text-decoration:none;min-width:0}
+.wall a:hover,.wall a:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.wall .s{font:600 22px/1.1 var(--serif);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wall .c{font:12px var(--mono);display:flex;justify-content:space-between;gap:6px;opacity:.85}
+.wall .c b{font-weight:700}
+.wall a.Risky{background:var(--bad);border-color:var(--bad);color:var(--bg)}
+.wall a.Thin{background:var(--thin);border-color:var(--thin);color:var(--bg)}
+.wall a.Unverified{border-style:dashed;border-color:var(--mute)}
+@media (max-width:900px){.wall{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media (max-width:560px){.wall{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.wall a{min-height:72px;padding:9px 10px}.wall .s{font-size:16px}.wall .c{font-size:11px}}
+.bc{font:400 clamp(20px,2.6vw,28px)/1.25 var(--serif);color:var(--mute);max-width:26em}.bc b,.bc a{color:var(--ink);font-weight:600}.bc a{text-decoration:underline;text-underline-offset:4px}
 .home main,.home #hero{max-width:960px}.home .li{grid-template-columns:minmax(0,1fr) 280px 130px 90px}
 .grp{margin-bottom:34px}.grp h2{font:12px var(--mono);color:var(--mute);text-transform:uppercase;letter-spacing:.05em;font-weight:400;display:flex;justify-content:space-between;border-bottom:1px solid var(--ink);padding-bottom:6px}
 .row{display:grid;grid-template-columns:150px minmax(0,1fr) auto;gap:14px;align-items:baseline;padding:13px 0;border-bottom:1px solid var(--line)}
@@ -199,7 +210,9 @@ const money=n=>n==null?"-":n>=1e6?"$"+(n/1e6).toPrecision(3)+"M":n>=1e3?"$"+(n/1
 const px=p=>p>=0.01?"$"+p.toFixed(4):p>=1e-6?"$"+p.toFixed(6).replace(/0+$/,""):"$"+p.toExponential(1);
 const ch=n=>{const e=el("span",n>0?"up":n<0?"dn":"",n==null?"-":(n>0?"+":"")+n.toFixed(1)+"%");return e};
 function board(rows){const old=$("bd");if(old)old.remove();const old2=$("bc");if(old2)old2.remove();
-  const bd=el("div","board");bd.id="bd";rows.forEach(r=>{const a=el("a",r.verdict);a.href="/coin/"+r.mint;a.title=r.symbol+": "+(r.verdict==="Clear"?"no flags":r.verdict);a.setAttribute("aria-label",a.title);a.addEventListener("click",e=>{e.preventDefault();$("a").value=r.mint;run(r.mint)});bd.append(a)});
+  const bd=el("div","wall");bd.id="bd";rows.forEach(r=>{const a=el("a",r.verdict);a.href="/coin/"+r.mint;const lab=r.verdict==="Clear"?"no flags":r.verdict;a.title=r.symbol+": "+lab+(r.why?" ("+r.why+")":"");a.setAttribute("aria-label",a.title);
+    const c=el("span","c"),hot=r.verdict==="Risky"&&r.h24>=100,pc=r.h24==null?"":(r.h24>0?"+":"")+Math.round(r.h24)+"%";const p=el(hot?"b":"span",null,pc);c.append(p,el("span",null,r.verdict==="Clear"?"":lab));
+    a.append(el("span","s",r.symbol||"?"),c);a.addEventListener("click",e=>{e.preventDefault();$("a").value=r.mint;run(r.mint)});bd.append(a)});
   const n=k=>rows.filter(r=>r.verdict===k).length,rk=n("Risky"),th=n("Thin"),un=n("Unverified"),nf=n("Clear"),hot=rows.filter(r=>r.verdict==="Risky"&&r.h24>=100).length;
   const h1=document.querySelector("#hero h1");if(h1)h1.textContent=rk?rk+" of today's "+rows.length+" trending coins "+(rk===1?"is":"are")+" Risky.":"None of today's "+rows.length+" trending coins is Risky.";
   const cp=el("p","bc");cp.id="bc";
