@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: truechartdex
+    runtime: docker
+    plan: free
+    healthCheckPath: /healthz
+    domains:
+      - truechartdex.com
+      - www.truechartdex.com
+    envVars:
+      - {key: TC_TRUST_PROXY, value: "1"}   # Render's proxy appends the real client address as the last X-Forwarded-For entry (check with a live request)
+      - {key: TC_ORDERS, value: "off"}      # free disk is wiped on restart: no paid orders here
+      - {key: TC_LAZY, value: "1"}          # nothing is spent on wake-up until someone opens a list
+      - {key: PORT, value: "8787"}
+      - {key: HELIUS_API_KEY, sync: false}
+      - {key: SOLANATRACKER_API_KEY, sync: false}
+      - {key: COINGECKO_API_KEY, sync: false}

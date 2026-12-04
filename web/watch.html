@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Watchlist · TrueChart</title>
+<meta name="description" content="Coins you are watching, with our verdict on each.">
+<link rel="icon" href="data:,"><link rel="stylesheet" href="/site.css">
+<style>
+.tabs{display:flex;gap:8px;margin-top:24px;flex-wrap:wrap}
+.tabs button{height:36px;padding:0 14px;border-radius:18px;border:1px solid var(--line);background:none;color:var(--ink);font:13px var(--mono);cursor:pointer}
+.tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.li{display:grid;grid-template-columns:minmax(0,1fr) 150px 110px 80px;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--line);color:inherit;text-decoration:none}
+.li:hover{background:var(--panel)}.li b{font-size:17px}.li small{display:block;white-space:nowrap;font:12px var(--mono);color:var(--mute)}
+.li .t{display:flex;gap:10px;align-items:center;min-width:0}.li .t div{min-width:0}.li .t b,.li .t small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.li img,.li .av{width:28px;height:28px;border-radius:50%;object-fit:cover;background:var(--line);flex:none}.li .av{display:grid;place-items:center;font:600 12px var(--mono);color:var(--mute)}
+.li .w{font-size:20px;font-weight:600}.li .w.Thin{font-weight:600}.li .w.Clear{font-size:16px;font-weight:400;color:var(--mute)}.li .w small{white-space:normal}
+.li .n{font:13px var(--mono);text-align:right}.li .n.c{color:var(--mute)}
+.cnt{font:13px/1.5 var(--mono);color:var(--mute);margin-top:18px;max-width:none}
+@media (max-width:560px){.li{grid-template-columns:minmax(0,1fr) 104px 92px}.li .hide{display:none}}
+</style>
+</head>
+<body>
+<header id="hd"><a class="mark" href="/">TrueChart</a></header>
+<div class="page">
+<h1>Watchlist</h1>
+<p class="lede">Coins you saved on this device. The list lives in your browser only; we keep nothing about you. Each coin is read fresh when you open this page.</p>
+<div class="tabs" id="tabs" role="group" aria-label="Filter by verdict"></div>
+<p class="cnt" id="cnt">Loading…</p>
+<div id="rows"></div>
+</div>
+<footer id="ft"></footer>
+<script src="/site.js"></script>
+<script>
+const $=id=>document.getElementById(id),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const money=n=>n==null?"-":n>=1e6?"$"+(n/1e6).toPrecision(3)+"M":n>=1e3?"$"+(n/1e3).toPrecision(3)+"K":"$"+Math.round(n);
+const px=p=>p>=0.01?"$"+p.toFixed(4):p>=1e-6?"$"+p.toFixed(6).replace(/0+$/,""):"$"+p.toExponential(1);
+let rows=[],at=null,f=new URLSearchParams(location.search).get("v")||"All";
+function draw(){
+  const box=$("rows");box.replaceChildren();const v=rows.filter(r=>f==="All"||r.verdict===f);
+  $("cnt").textContent=v.length+" of "+rows.length+" coins"+(f==="All"?"":" read as "+f)+(at?" · read "+Math.max(1,Math.round((Date.now()/1000-at)/60))+" min ago; opening a coin reads it fresh":"");
+  v.forEach(r=>{const a=el("a","li");a.href="/coin/"+r.mint;
+    const t=el("div","t"),i=el("div","av",(r.symbol||"?").slice(0,2).toUpperCase());if(r.image){const im=new Image();im.alt="";im.onload=()=>{if(im.naturalWidth>1)i.replaceWith(im)};im.src=r.image}
+    const dup=v.filter(x=>x.symbol===r.symbol).length>1,ad=r.mint.slice(0,4)+"…"+r.mint.slice(-4);const nm=el("div");nm.append(el("b",null,r.symbol),el("small",null,r.name&&r.name!==r.symbol?(dup?ad+" · "+r.name:r.name):ad));t.append(i,nm);
+    const w=el("div","w "+r.verdict,r.verdict==="Clear"?"":r.verdict);if(r.why)w.append(el("small",null,r.why));
+    const pr=el("div","n",r.liquidity>0?px(r.price):"no pool");if(r.liquidity>0)pr.append(el("small",null,money(r.liquidity)+" liq"));
+    const h=el("div","n c hide",r.h24==null?"":(r.h24>0?"+":"")+r.h24.toFixed(1)+"%");
+    a.append(t,w,pr,h);box.append(a)});
+  document.querySelectorAll("#tabs button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===f))}
+["All","Risky","Thin","Clear"].forEach(v=>{const b=el("button",null,v==="Clear"?"No flags":v);b.dataset.v=v;b.onclick=()=>{f=v;history.replaceState(null,"",v==="All"?"/watch":"?v="+v);draw()};$("tabs").append(b)});
+let saved=[];try{saved=JSON.parse(localStorage.getItem("tc_watch")||"[]")}catch(e){}
+if(!saved.length)$("cnt").textContent="Nothing saved yet. Open a coin and press Watch.";
+else{$("cnt").textContent="Reading "+saved.length+" coins…";let i=0;const next=()=>{if(i>=saved.length){at=Date.now()/1000;draw();return}const m=saved[i++].mint;
+  fetch("/api/check/"+m).then(r=>r.ok?r.json():Promise.reject()).then(d=>{const v=d.detail.vendor||{};rows.push({mint:m,symbol:d.detail.symbol||m.slice(0,4),name:"",verdict:d.verdict,why:d.why,price:v.price_usd||0,liquidity:v.liquidity_usd||0,h24:null})}).catch(()=>rows.push({mint:m,symbol:m.slice(0,4),name:"could not read",verdict:"Unread",why:"",price:0,liquidity:0,h24:null})).finally(()=>{draw();next()})};next()}
+</script>
+</body>
+</html>
