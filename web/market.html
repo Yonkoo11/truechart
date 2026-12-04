@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TrueChart · Solana coins with a trust verdict on every row</title>
+<meta name="description" content="Live Solana coin market with a verdict on every coin: Risky, Thin or No flags, read from the chain. Price, volume, liquidity and holders beside it.">
+<link rel="icon" type="image/svg+xml" href="/logo.svg"><link rel="stylesheet" href="/site.css">
+<style>
+.wrap{max-width:none;width:100%;padding:0}
+.stats{display:grid;grid-template-columns:repeat(6,1fr);border-bottom:1px solid var(--line)}
+.stats div{padding:12px 20px;border-right:1px solid var(--line);min-width:0}.stats div:last-child{border-right:0}
+.stats small{display:block;font:600 11px var(--sans);color:var(--mute);text-transform:uppercase;letter-spacing:.07em}
+.stats b{display:block;font:600 19px var(--sans);margin-top:2px;font-variant-numeric:tabular-nums;white-space:nowrap}.stats b i{font:400 13px var(--sans);color:var(--mute);font-style:normal}
+.bar{display:flex;gap:10px;align-items:center;padding:12px 20px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.seg{display:flex;gap:2px;padding:3px;background:var(--panel);border:1px solid var(--line);border-radius:10px}
+.seg button{height:30px;padding:0 13px;border:0;border-radius:7px;background:none;color:var(--mute);font:600 13px var(--sans);cursor:pointer;display:flex;gap:7px;align-items:center}
+.seg button:hover{color:var(--ink)}.seg button[aria-pressed=true]{background:var(--raise);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
+.seg button em{font:600 11px var(--sans);font-style:normal;color:var(--mute)}
+.seg.v button[aria-pressed=true].Risky{color:var(--bad)}.seg.v button[aria-pressed=true].Thin{color:var(--thin)}
+.live{margin-left:auto;font:12px var(--sans);color:var(--mute);display:flex;gap:7px;align-items:center}
+.live::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--ok)}.live.stale::before{background:var(--thin)}
+.tw{overflow:auto;position:relative;-webkit-overflow-scrolling:touch}
+table{border-collapse:separate;border-spacing:0;width:100%;min-width:1180px;font-variant-numeric:tabular-nums}
+th{position:sticky;top:0;z-index:3;background:var(--bg);text-align:right;font:600 11px var(--sans);color:var(--mute);text-transform:uppercase;letter-spacing:.06em;padding:0 14px;height:38px;border-bottom:1px solid var(--line);white-space:nowrap;cursor:pointer;user-select:none}
+th:hover{color:var(--ink)}th[aria-sort]{color:var(--ink)}th[aria-sort]::after{content:" ↓";color:var(--accent)}th[aria-sort=ascending]::after{content:" ↑"}
+th.l,td.l{text-align:left}th.nosort{cursor:default}
+td{padding:0 14px;height:56px;border-bottom:1px solid var(--line);text-align:right;font-size:14px;white-space:nowrap}
+tr.r{cursor:pointer}tr.r:hover td{background:var(--panel)}
+.c1{position:sticky;left:0;z-index:2;background:var(--bg);width:78px;min-width:78px;padding-right:0}
+.c2{position:sticky;left:78px;z-index:2;background:var(--bg);width:220px;min-width:220px;max-width:220px;text-align:left}
+th.c1,th.c2{z-index:4}tr.r:hover .c1,tr.r:hover .c2{background:var(--panel)}
+.c2::after{content:"";position:absolute;right:0;top:0;bottom:0;width:1px;background:var(--line)}
+.rk{display:flex;gap:8px;align-items:center;color:var(--mute);font-size:13px}
+.st{background:none;border:0;color:var(--mute);cursor:pointer;font-size:17px;line-height:1;padding:4px;border-radius:6px}.st:hover{color:var(--thin)}.st.on{color:var(--thin)}
+.tk{display:flex;gap:11px;align-items:center;min-width:0}.tk>div{min-width:0}
+.tk img,.tk .av{width:34px;height:34px;border-radius:50%;object-fit:cover;background:var(--raise);flex:none}
+.tk .av{display:grid;place-items:center;font:700 12px var(--sans);color:var(--mute)}
+.tk b{display:block;font:600 15px var(--sans);overflow:hidden;text-overflow:ellipsis}.tk small{display:block;font:12px var(--sans);color:var(--mute);overflow:hidden;text-overflow:ellipsis}
+.vd{text-align:left}
+.sk td div{height:12px;border-radius:6px;background:var(--raise);animation:p 1.2s ease-in-out infinite;margin-left:auto}.sk td.c2 div{margin-left:0;width:60%}
+@keyframes p{50%{opacity:.45}}
+.note{padding:16px 20px 40px;font:13px/1.6 var(--sans);color:var(--mute);max-width:70em}
+.empty{padding:48px 20px;color:var(--mute);text-align:center}
+@media (max-width:900px){.stats{grid-template-columns:repeat(3,1fr)}.stats div:nth-child(3){border-right:0}.stats div:nth-child(-n+3){border-bottom:1px solid var(--line)}.stats div{padding:10px 14px}.bar{padding:10px 14px}.note{padding:14px 14px 32px}.c2{width:170px;min-width:170px;max-width:170px}.c1{width:62px;min-width:62px}.c2{left:62px}.live{margin-left:0;width:100%}}
+</style>
+</head>
+<body>
+<header id="hd"><a class="mark" href="/">TrueChart</a></header>
+<div class="wrap">
+<div class="stats" id="stats"></div>
+<div class="bar">
+  <div class="seg" id="tabs" role="group" aria-label="List"></div>
+  <div class="seg v" id="vf" role="group" aria-label="Filter by verdict"></div>
+  <div class="live" id="live"></div>
+</div>
+<div class="tw"><table id="t"><thead></thead><tbody id="rows"></tbody></table></div>
+<p class="note" id="note"></p>
+</div>
+<footer id="ft"></footer>
+<script src="/site.js"></script>
+<script>
+const $=id=>document.getElementById(id),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const usd=n=>n==null||isNaN(n)?"–":n>=1e9?"$"+(n/1e9).toFixed(2)+"B":n>=1e6?"$"+(n/1e6).toFixed(n>=1e8?0:1)+"M":n>=1e3?"$"+(n/1e3).toFixed(n>=1e5?0:1)+"K":"$"+Math.round(n);
+const sub=n=>String(n).replace(/\d/g,d=>"₀₁₂₃₄₅₆₇₈₉"[d]);
+const px=p=>{if(p==null)return"–";if(p>=1)return"$"+p.toFixed(2);if(p>=.01)return"$"+p.toFixed(4);const s=p.toFixed(18),m=s.match(/^0\.(0*)(\d{1,4})/);if(m&&m[1].length>=4)return"$0.0"+sub(m[1].length)+m[2];return"$"+p.toFixed(6)};
+const age=s=>s==null?"–":s<3600?Math.max(1,Math.round(s/60))+"m":s<86400?Math.floor(s/3600)+"h":s<2592000?Math.floor(s/86400)+"d":Math.floor(s/2592000)+"mo";
+const num=n=>n==null?"–":n>=1e6?(n/1e6).toFixed(1)+"M":n.toLocaleString("en-US");
+const chg=n=>{if(n==null)return el("span","flat","–");const a=Math.abs(n),t=(n>0?"":n<0?"−":"")+(a>=1000?Math.round(a).toLocaleString("en-US"):a>=100?a.toFixed(0):a.toFixed(2))+"%";return el("span",n>0?"up":n<0?"dn":"flat",(n>0?"+":"")+t)};
+const word=v=>v==="Clear"?"No flags":v;
+const COLS=[["h5m","5M"],["h1","1H"],["h6","6H"],["h24","24H"]];
+const TABS={"/":["Trending","/api/list","Ranked by the data vendor's 1-hour trending score."],"/new":["New pools","/api/new","Newest pools with at least $3,000 in liquidity."]};
+let path=location.pathname.replace(/\/$/,"")||"/";if(path==="/trending")path="/";if(!TABS[path])path="/";
+const Q=new URLSearchParams(location.search);let sortKey=Q.get("sort")||"",dir=Q.get("dir")==="asc"?1:-1,vf=Q.get("v")||"All",rows=[],at=null,watch=[];
+try{watch=JSON.parse(localStorage.getItem("tc_watch")||"[]").map(x=>x.mint)}catch(e){}
+function url(){const p=new URLSearchParams();if(sortKey)p.set("sort",sortKey);if(sortKey&&dir===1)p.set("dir","asc");if(vf!=="All")p.set("v",vf);const s=p.toString();history.replaceState(null,"",(path==="/"?"/":path)+(s?"?"+s:""))}
+function head(){const tr=el("tr");[["#","",1,"c1 l"],["token","TOKEN",0,"c2 l"],["verdict","VERDICT",0,"l"],["price","PRICE",1,""],["age_s","AGE",1,""],["mcap","MCAP",1,""],["h5m","5M",1,""],["h1","1H",1,""],["h6","6H",1,""],["h24","24H",1,""],["volume","VOLUME",1,""],["liquidity","LIQUIDITY",1,""],["holders","HOLDERS",1,""],["txns","TXNS",1,""],["bundle_pct","BUNDLED",1,""]].forEach(([k,l,s,c])=>{
+  const th=el("th",c,k==="#"?"#":l);if(k==="token")th.textContent="TOKEN";if(!s||k==="#")th.classList.add("nosort");else{th.onclick=()=>{if(sortKey===k)dir=-dir;else{sortKey=k;dir=k==="age_s"?1:-1}draw();url()};if(sortKey===k)th.setAttribute("aria-sort",dir===1?"ascending":"descending")}tr.append(th)});
+  $("t").tHead.replaceChildren(tr)}
+function stats(){const n=rows.length,c=w=>rows.filter(r=>r.verdict===w).length,sum=k=>rows.reduce((a,r)=>a+(r[k]||0),0);
+  const cell=(k,v,s)=>{const d=el("div");d.append(el("small",null,k));const b=el("b",null,v);if(s)b.append(el("i",null," "+s));d.append(b);return d};
+  $("stats").replaceChildren(cell("Coins",String(n)),cell("24h volume",usd(sum("volume"))),cell("Liquidity",usd(sum("liquidity"))),cell("Risky",String(c("Risky")),n?"of "+n:""),cell("Thin",String(c("Thin")),n?"of "+n:""),cell("No flags",String(c("Clear")),n?"of "+n:""));
+  $("stats").children[3].querySelector("b").className="Risky";$("stats").children[4].querySelector("b").className="Thin"}
+function draw(){
+  head();const body=$("rows");body.replaceChildren();
+  const cnt=k=>k==="All"?rows.length:rows.filter(r=>r.verdict===k).length;
+  $("vf").replaceChildren(...["All","Risky","Thin","Clear"].map(k=>{const b=el("button",k,k==="Clear"?"No flags":k);b.append(el("em",null,String(cnt(k))));b.setAttribute("aria-pressed",vf===k);b.onclick=()=>{vf=k;draw();url()};return b}));
+  let v=rows.map((r,i)=>Object.assign({_i:i+1},r)).filter(r=>vf==="All"||r.verdict===vf);
+  if(sortKey)v.sort((a,b)=>{const x=a[sortKey],y=b[sortKey];return(x==null)-(y==null)||(x==null?0:dir===-1?y-x:x-y)});
+  if(!v.length){const tr=el("tr"),td=el("td","empty","No coins in this view.");td.colSpan=15;tr.append(td);body.append(tr);return}
+  v.forEach(r=>{const tr=el("tr","r");tr.tabIndex=0;const go=()=>location.href="/coin/"+r.mint;tr.onclick=go;tr.onkeydown=e=>{if(e.key==="Enter")go()};
+    const c1=el("td","c1"),rk=el("div","rk"),st=el("button","st"+(watch.includes(r.mint)?" on":""),watch.includes(r.mint)?"★":"☆");st.setAttribute("aria-label","Watch "+r.symbol);
+    st.onclick=e=>{e.stopPropagation();let l=[];try{l=JSON.parse(localStorage.getItem("tc_watch")||"[]")}catch(x){}l=l.some(x=>x.mint===r.mint)?l.filter(x=>x.mint!==r.mint):l.concat({mint:r.mint});try{localStorage.setItem("tc_watch",JSON.stringify(l.slice(-30)))}catch(x){}watch=l.map(x=>x.mint);st.className="st"+(watch.includes(r.mint)?" on":"");st.textContent=watch.includes(r.mint)?"★":"☆"};
+    rk.append(st,el("span",null,String(r._i)));c1.append(rk);
+    const c2=el("td","c2"),tk=el("div","tk"),av=el("div","av",(r.symbol||"?").slice(0,2).toUpperCase());
+    if(r.image){const im=new Image();im.alt="";im.loading="lazy";im.onload=()=>{if(im.naturalWidth>1)av.replaceWith(im)};im.src=r.image}
+    const nm=el("div");nm.append(el("b",null,r.symbol),el("small",null,r.name&&r.name!==r.symbol?r.name:r.mint.slice(0,4)+"…"+r.mint.slice(-4)));tk.append(av,nm);c2.append(tk);
+    const vd=el("td","vd"),ch=el("span","chip "+r.verdict,word(r.verdict));if(r.why)ch.title=r.why[0].toUpperCase()+r.why.slice(1);vd.append(ch);
+    const cell=x=>{const d=el("td");d.append(x);return d},t=(x)=>el("td",null,x);
+    const cells=[c1,c2,vd,t(r.liquidity>0?px(r.price):"no pool"),t(age(r.age_s)),t(usd(r.mcap))];
+    COLS.forEach(([k])=>cells.push(cell(chg(r[k]))));
+    cells.push(t(usd(r.volume)),t(usd(r.liquidity)),t(r.holders?num(r.holders):"–"),t(r.txns?num(r.txns):"–"),t(r.bundle_pct==null?"–":r.bundle_pct.toFixed(r.bundle_pct<10?1:0)+"%"));
+    if(r.bundle_pct>=20)cells[cells.length-1].className="Thin";
+    tr.append(...cells);body.append(tr)});
+  }
+function frame(){
+  const t=TABS[path];$("tabs").replaceChildren(...Object.keys(TABS).map(k=>{const b=el("button",null,TABS[k][0]);b.setAttribute("aria-pressed",k===path);b.onclick=()=>{if(k===path)return;path=k;rows=[];at=null;vf="All";sortKey="";boot();url()};return b}));
+  document.title=(path==="/"?"Trending":"New pools")+" · TrueChart";
+  $("note").textContent=t[2]+" Verdicts are ours, read from the chain about every 10 minutes; opening a coin reads it fresh. No flags means none of our checks fired, not that a coin is safe. Price, volume, liquidity and holders are market data from Solana Tracker. Bundled is the share of supply held by wallets that bought in the same launch block."}
+function liveLine(){const l=$("live");if(!at){l.textContent="";return}const m=Math.max(0,Math.round((Date.now()/1000-at)/60));l.className="live"+(m>25?" stale":"");l.textContent="Verdicts read "+(m<1?"just now":m+" min ago")}
+function skeleton(){head();$("rows").replaceChildren(...Array.from({length:12},()=>{const tr=el("tr","sk");for(let i=0;i<15;i++){const td=el("td",i===0?"c1":i===1?"c2":null);td.append(el("div"));td.firstChild.style.width=i===1?"":(30+(i*7)%40)+"px";tr.append(td)}return tr}))}
+function set(d){rows=d.rows||[];at=d.at;stats();draw();liveLine()}
+function boot(){
+  frame();const key="tc_list_"+path;let cached=null;try{cached=JSON.parse(localStorage.getItem(key))}catch(e){}
+  if(cached&&cached.rows&&cached.rows.length)set(cached);else{skeleton();stats()}
+  load(0)}
+let timer;
+function load(n){clearTimeout(timer);const p=path;
+  fetch(TABS[p][1]).then(r=>r.json()).then(d=>{if(p!==path)return;
+    if(!d.rows||!d.rows.length){if(!rows.length){$("note").textContent="The host was asleep and is rebuilding this list. It fills in about a minute."}if(n<30)timer=setTimeout(()=>load(n+1),5000);return}
+    try{localStorage.setItem("tc_list_"+p,JSON.stringify(d))}catch(e){}set(d);frame();timer=setTimeout(()=>load(0),60000)})
+  .catch(()=>{timer=setTimeout(()=>load(n+1),8000)})}
+setInterval(liveLine,30000);
+boot();
+</script>
+</body>
+</html>

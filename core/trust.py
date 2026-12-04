@@ -254,6 +254,20 @@ def flags(auth, hold, liq_usd, vol24, sol=None, clus=None, exe=None):
     return out
 
 
+def market_info(d, pool):
+    """The market columns of a vendor token record (same shape in the trending list and a single lookup). Every field may be None."""
+    ev, tx, tk = d.get("events") or {}, pool.get("txns") or {}, d.get("token") or {}
+    ch = lambda w: (ev.get(w) or {}).get("priceChangePercentage")  # noqa: E731
+    img = tk.get("image")
+    link = lambda u: u if isinstance(u, str) and u.startswith("https://") and len(u) < 300 else None  # noqa: E731
+    return {"mcap": (pool.get("marketCap") or {}).get("usd"), "h5m": ch("5m"), "h1": ch("1h"), "h6": ch("6h"), "h24": ch("24h"),
+            "volume": tx.get("volume24h"), "txns": tx.get("total"), "buys": tx.get("buys"), "sells": tx.get("sells"), "holders": d.get("holders"),
+            "bundle_pct": (((d.get("risk") or {}).get("bundlers")) or {}).get("totalPercentage"),
+            "image": img if isinstance(img, str) and img.startswith("http") and len(img) < 400 else "", "name": (tk.get("name") or "")[:40],
+            "twitter": link(tk.get("twitter")), "website": link(tk.get("website")), "telegram": link(tk.get("telegram")),
+            "age_s": max(0, int(time.time()) - int(pool["createdAt"] / 1000)) if pool.get("createdAt") else None}
+
+
 def check(mint, record=None):
     """record: a vendor token record already in hand (the trending list rows have the same shape), so no new vendor call is made."""
     import cluster  # late: cluster imports trust
@@ -278,7 +292,7 @@ def check(mint, record=None):
     hold["program_held_pct"] = round(100 * sum(owners[o] for o in programs) / auth["supply"], 2)
     hold["unknown_program_pct"] = round(100 * sum(a for o, a in owners.items() if a > 0 and o not in exclude and not on_curve(o)) / auth["supply"], 2)
     res = {"mint": mint, "symbol": d["token"]["symbol"], "market": pool["market"], "authorities": auth, "holders": hold,
-           "vendor": {"liquidity_usd": pool["liquidity"]["usd"], "price_usd": pool["price"]["usd"], "holders": d.get("holders"), "volume24h": (pool.get("txns") or {}).get("volume24h", 0), "zero_retries": retries}}
+           "vendor": {"liquidity_usd": pool["liquidity"]["usd"], "price_usd": pool["price"]["usd"], "holders": d.get("holders"), "volume24h": (pool.get("txns") or {}).get("volume24h", 0), "zero_retries": retries, **market_info(d, pool)}}
     if curve_addr:
         c = pump_curve(curve_addr)
         usd_per_sol = pool["price"]["usd"] / pool["price"]["quote"] if pool["price"]["quote"] else 0

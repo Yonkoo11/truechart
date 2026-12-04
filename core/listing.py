@@ -48,16 +48,14 @@ def _newest():
 def _row(r, check):  # check(mint, record) reuses this row so the list costs one vendor call, not 21
     tk = r["token"]
     pool = max(r["pools"], key=lambda p: p["liquidity"]["usd"])
-    ev = r.get("events", {})
     try:
         v = check(tk["mint"], r)
         word, why = v["verdict"], v["why"]
     except Exception:
         word, why = "Unread", ""
-    return {"mint": tk["mint"], "symbol": tk["symbol"][:12], "name": tk["name"][:22], "image": tk.get("image") or "",
-            "verdict": word, "why": why, "price": pool["price"]["usd"], "liquidity": pool["liquidity"]["usd"],
-            "h1": ev.get("1h", {}).get("priceChangePercentage"), "h24": ev.get("24h", {}).get("priceChangePercentage"),
-            "age_s": max(0, int(time.time()) - int(pool["createdAt"] / 1000)) if pool.get("createdAt") else None}
+    m = trust.market_info(r, pool)
+    return {"mint": tk["mint"], "symbol": tk["symbol"][:12], "name": tk["name"][:22], "verdict": word, "why": why,
+            "price": pool["price"]["usd"], "liquidity": pool["liquidity"]["usd"], **{k: m[k] for k in ("image", "mcap", "h5m", "h1", "h6", "h24", "volume", "txns", "holders", "bundle_pct", "age_s")}}
 
 
 def refresh(check, src=_trending, store=LIST, saved=SAVED):

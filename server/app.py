@@ -1,6 +1,7 @@
 """TrueChart API and static pages, standard library only.
 POST /api/orders {mint, fields} -> order with pay_url | GET /api/orders/<id> -> checks the chain, returns status | GET /api/profile/<mint>
 usage: python3 server/app.py [port]   (default 8787, localhost only)"""
+import gzip
 import ipaddress
 import json
 import re
@@ -63,7 +64,8 @@ def fresh_ok(ip="-", g=None, gip=None, gmax=None, ipmax=None):
             for k in [k for k, q in gip.items() if not q or now - q[-1] > 60]:
                 del gip[k]
         return True
-CSP = "default-src 'self'; img-src 'self' https: data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; base-uri 'none'; frame-ancestors 'none'"
+CSP = "default-src 'self'; img-src 'self' https: data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; base-uri 'none'; frame-ancestors " + ("'self'" if os.environ.get("TC_DEMO") == "1" else "'none'")
+COMPRESSIBLE = {"application/json", "text/html", "text/css", "text/javascript", "image/svg+xml"}
 TYPES = {".html": "text/html; charset=utf-8", ".css": "text/css", ".js": "text/javascript", ".svg": "image/svg+xml"}
 
 
@@ -125,11 +127,15 @@ def _check_locked(addr, chain, record, ip):
 
 class H(BaseHTTPRequestHandler):
     timeout = 15  # drop stalled connections
-    def _send(self, code, body, ctype="application/json"):
+    def _send(self, code, body, ctype="application/json", cache="no-store"):
         data = body if isinstance(body, bytes) else json.dumps(body).encode()
+        gz = len(data) > 600 and "gzip" in self.headers.get("Accept-Encoding", "") and ctype.split(";")[0] in COMPRESSIBLE
+        if gz:
+            data = gzip.compress(data, 6)
         self.send_response(code)
-        for k, v in (("Content-Type", ctype), ("Content-Length", str(len(data))), ("Content-Security-Policy", CSP),
-                     ("X-Content-Type-Options", "nosniff"), ("Referrer-Policy", "no-referrer"), ("Cache-Control", "no-store")):
+        hdr = [("Content-Type", ctype), ("Content-Length", str(len(data))), ("Content-Security-Policy", CSP),
+               ("X-Content-Type-Options", "nosniff"), ("Referrer-Policy", "no-referrer"), ("Cache-Control", cache), ("Vary", "Accept-Encoding")]
+        for k, v in hdr + ([("Content-Encoding", "gzip")] if gz else []):
             self.send_header(k, v)
         self.end_headers()
         self.wfile.write(data)
@@ -235,13 +241,13 @@ class H(BaseHTTPRequestHandler):
         self._static(p)
 
     def _static(self, p):
-        name = {"/": "check.html", "/pay": "pay.html", "/trending": "trending.html", "/new": "new.html", "/watch": "watch.html", "/how": "how.html", "/creators": "creators.html"}.get(p.rstrip("/") or "/")
+        name = {"/": "market.html", "/trending": "market.html", "/new": "market.html", "/pay": "pay.html", "/watch": "watch.html", "/how": "how.html", "/creators": "creators.html"}.get(p.rstrip("/") or "/")
         if name is None:
             name = "check.html" if p.startswith("/coin/") else p.lstrip("/")
         full = os.path.realpath(os.path.join(WEB, name))
         if not full.startswith(os.path.realpath(WEB) + os.sep) or not os.path.isfile(full):
             return self._send(404, b'<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Not found</title><link rel="stylesheet" href="/site.css"><header id="hd"><a class="mark" href="/">TrueChart</a></header><div class="page"><h1>Nothing here.</h1><p class="lede">That page does not exist.</p><a class="cta" href="/">Check a coin</a></div><footer id="ft"></footer><script src="/site.js"></script>', "text/html; charset=utf-8")
-        self._send(200, open(full, "rb").read(), TYPES.get(os.path.splitext(full)[1], "application/octet-stream"))
+        self._send(200, open(full, "rb").read(), TYPES.get(os.path.splitext(full)[1], "application/octet-stream"), "public, max-age=300")
 
     def log_message(self, *a):  # no access log: nothing about visitors is kept
         pass
