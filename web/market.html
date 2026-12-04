@@ -8,11 +8,12 @@
 <link rel="icon" type="image/svg+xml" href="/logo.svg"><link rel="stylesheet" href="/site.css">
 <style>
 .wrap{max-width:none;width:100%;padding:0}
-.stats{display:grid;grid-template-columns:repeat(6,1fr);border-bottom:1px solid var(--line)}
+.stats{display:grid;grid-template-columns:repeat(5,1fr);border-bottom:1px solid var(--line)}
 .stats div{padding:12px 20px;border-right:1px solid var(--line);min-width:0}.stats div:last-child{border-right:0}
 .stats small{display:block;font:600 11px var(--sans);color:var(--mute);text-transform:uppercase;letter-spacing:.07em}
 .stats b{display:block;font:600 19px var(--sans);margin-top:2px;font-variant-numeric:tabular-nums;white-space:nowrap}.stats b i{font:400 13px var(--sans);color:var(--mute);font-style:normal}
 .bar{display:flex;gap:10px;align-items:center;padding:12px 20px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.vd small{display:block;max-width:190px;margin-top:3px;font:12px var(--sans);color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .seg{display:flex;gap:2px;padding:3px;background:var(--panel);border:1px solid var(--line);border-radius:10px}
 .seg button{height:30px;padding:0 13px;border:0;border-radius:7px;background:none;color:var(--mute);font:600 13px var(--sans);cursor:pointer;display:flex;gap:7px;align-items:center}
 .seg button:hover{color:var(--ink)}.seg button[aria-pressed=true]{background:var(--raise);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
@@ -50,7 +51,6 @@ th.c1,th.c2{z-index:4}tr.r:hover .c1,tr.r:hover .c2{background:var(--panel)}
 <div class="wrap">
 <div class="stats" id="stats"></div>
 <div class="bar">
-  <div class="seg" id="tabs" role="group" aria-label="List"></div>
   <div class="seg v" id="vf" role="group" aria-label="Filter by verdict"></div>
   <div class="live" id="live"></div>
 </div>
@@ -68,7 +68,7 @@ const age=s=>s==null?"–":s<3600?Math.max(1,Math.round(s/60))+"m":s<86400?Math.
 const num=n=>n==null?"–":n>=1e6?(n/1e6).toFixed(1)+"M":n.toLocaleString("en-US");
 const chg=n=>{if(n==null)return el("span","flat","–");const a=Math.abs(n),t=(n>0?"":n<0?"−":"")+(a>=1000?Math.round(a).toLocaleString("en-US"):a>=100?a.toFixed(0):a.toFixed(2))+"%";return el("span",n>0?"up":n<0?"dn":"flat",(n>0?"+":"")+t)};
 const word=v=>v==="Clear"?"No flags":v;
-const COLS=[["h5m","5M"],["h1","1H"],["h6","6H"],["h24","24H"]];
+const COLS=[["h5m","5M",300],["h1","1H",3600],["h6","6H",21600],["h24","24H",86400]];
 const TABS={"/":["Trending","/api/list","Ranked by the data vendor's 1-hour trending score."],"/new":["New pools","/api/new","Newest pools with at least $3,000 in liquidity."]};
 let path=location.pathname.replace(/\/$/,"")||"/";if(path==="/trending")path="/";if(!TABS[path])path="/";
 const Q=new URLSearchParams(location.search);let sortKey=Q.get("sort")||"",dir=Q.get("dir")==="asc"?1:-1,vf=Q.get("v")||"All",rows=[],at=null,watch=[];
@@ -79,12 +79,12 @@ function head(){const tr=el("tr");[["#","",1,"c1 l"],["token","TOKEN",0,"c2 l"],
   $("t").tHead.replaceChildren(tr)}
 function stats(){const n=rows.length,c=w=>rows.filter(r=>r.verdict===w).length,sum=k=>rows.reduce((a,r)=>a+(r[k]||0),0);
   const cell=(k,v,s)=>{const d=el("div");d.append(el("small",null,k));const b=el("b",null,v);if(s)b.append(el("i",null," "+s));d.append(b);return d};
-  $("stats").replaceChildren(cell("Coins",String(n)),cell("24h volume",usd(sum("volume"))),cell("Liquidity",usd(sum("liquidity"))),cell("Risky",String(c("Risky")),n?"of "+n:""),cell("Thin",String(c("Thin")),n?"of "+n:""),cell("No flags",String(c("Clear")),n?"of "+n:""));
-  $("stats").children[3].querySelector("b").className="Risky";$("stats").children[4].querySelector("b").className="Thin"}
+  $("stats").replaceChildren(cell("24h volume",usd(sum("volume"))),cell("Liquidity",usd(sum("liquidity"))),cell("Risky",String(c("Risky")),n?"of "+n:""),cell("Thin",String(c("Thin")),n?"of "+n:""),cell("No flags",String(c("Clear")),n?"of "+n:""));
+  $("stats").children[2].querySelector("b").className="Risky";$("stats").children[3].querySelector("b").className="Thin"}
 function draw(){
   head();const body=$("rows");body.replaceChildren();
   const cnt=k=>k==="All"?rows.length:rows.filter(r=>r.verdict===k).length;
-  $("vf").replaceChildren(...["All","Risky","Thin","Clear"].map(k=>{const b=el("button",k,k==="Clear"?"No flags":k);b.append(el("em",null,String(cnt(k))));b.setAttribute("aria-pressed",vf===k);b.onclick=()=>{vf=k;draw();url()};return b}));
+  $("vf").replaceChildren(...["All","Risky","Thin","Clear"].filter(k=>k==="All"||k===vf||cnt(k)>0).map(k=>{const b=el("button",k,k==="Clear"?"No flags":k);b.append(el("em",null,String(cnt(k))));b.setAttribute("aria-pressed",vf===k);b.onclick=()=>{vf=k;draw();url()};return b}));
   let v=rows.map((r,i)=>Object.assign({_i:i+1},r)).filter(r=>vf==="All"||r.verdict===vf);
   if(sortKey)v.sort((a,b)=>{const x=a[sortKey],y=b[sortKey];return(x==null)-(y==null)||(x==null?0:dir===-1?y-x:x-y)});
   if(!v.length){const tr=el("tr"),td=el("td","empty","No coins in this view.");td.colSpan=15;tr.append(td);body.append(tr);return}
@@ -93,18 +93,18 @@ function draw(){
     st.onclick=e=>{e.stopPropagation();let l=[];try{l=JSON.parse(localStorage.getItem("tc_watch")||"[]")}catch(x){}l=l.some(x=>x.mint===r.mint)?l.filter(x=>x.mint!==r.mint):l.concat({mint:r.mint});try{localStorage.setItem("tc_watch",JSON.stringify(l.slice(-30)))}catch(x){}watch=l.map(x=>x.mint);st.className="st"+(watch.includes(r.mint)?" on":"");st.textContent=watch.includes(r.mint)?"★":"☆"};
     rk.append(st,el("span",null,String(r._i)));c1.append(rk);
     const c2=el("td","c2"),tk=el("div","tk"),av=el("div","av",(r.symbol||"?").slice(0,2).toUpperCase());
-    if(r.image){const im=new Image();im.alt="";im.loading="lazy";im.onload=()=>{if(im.naturalWidth>1)av.replaceWith(im)};im.src=r.image}
+    if(r.image){const im=new Image();im.alt="";im.onload=()=>{if(im.naturalWidth>1)av.replaceWith(im)};im.src=r.image}
     const nm=el("div");nm.append(el("b",null,r.symbol),el("small",null,r.name&&r.name!==r.symbol?r.name:r.mint.slice(0,4)+"…"+r.mint.slice(-4)));tk.append(av,nm);c2.append(tk);
-    const vd=el("td","vd"),ch=el("span","chip "+r.verdict,word(r.verdict));if(r.why)ch.title=r.why[0].toUpperCase()+r.why.slice(1);vd.append(ch);
+    const vd=el("td","vd"),ch=el("span","chip "+r.verdict,word(r.verdict));if(r.why)ch.title=r.why[0].toUpperCase()+r.why.slice(1);vd.append(ch);if(r.why&&r.verdict!=="Clear")vd.append(el("small",null,r.why[0].toUpperCase()+r.why.slice(1)));
     const cell=x=>{const d=el("td");d.append(x);return d},t=(x)=>el("td",null,x);
     const cells=[c1,c2,vd,t(r.liquidity>0?px(r.price):"no pool"),t(age(r.age_s)),t(usd(r.mcap))];
-    COLS.forEach(([k])=>cells.push(cell(chg(r[k]))));
+    COLS.forEach(([k,,w])=>cells.push(cell(chg(r.age_s!=null&&r.age_s<w?null:r[k]))));
     cells.push(t(usd(r.volume)),t(usd(r.liquidity)),t(r.holders?num(r.holders):"–"),t(r.txns?num(r.txns):"–"),t(r.bundle_pct==null?"–":r.bundle_pct.toFixed(r.bundle_pct<10?1:0)+"%"));
     if(r.bundle_pct>=20)cells[cells.length-1].className="Thin";
     tr.append(...cells);body.append(tr)});
   }
 function frame(){
-  const t=TABS[path];$("tabs").replaceChildren(...Object.keys(TABS).map(k=>{const b=el("button",null,TABS[k][0]);b.setAttribute("aria-pressed",k===path);b.onclick=()=>{if(k===path)return;path=k;rows=[];at=null;vf="All";sortKey="";boot();url()};return b}));
+  const t=TABS[path];
   document.title=(path==="/"?"Trending":"New pools")+" · TrueChart";
   $("note").textContent=t[2]+" Verdicts are ours, read from the chain about every 10 minutes; opening a coin reads it fresh. No flags means none of our checks fired, not that a coin is safe. Price, volume, liquidity and holders are market data from Solana Tracker. Bundled is the share of supply held by wallets that bought in the same launch block."}
 function liveLine(){const l=$("live");if(!at){l.textContent="";return}const m=Math.max(0,Math.round((Date.now()/1000-at)/60));l.className="live"+(m>25?" stale":"");l.textContent="Verdicts read "+(m<1?"just now":m+" min ago")}
