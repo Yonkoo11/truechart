@@ -115,6 +115,7 @@ async function poll(id){
   }catch(_){}
   setTimeout(()=>poll(id),4000);
 }
+{const m=new URLSearchParams(location.search).get("mint");if(m)$("mint").value=m.slice(0,64)}
 fetch("/api/price").then(r=>r.json()).then(p=>$("price").textContent=p.usdc).catch(()=>{});
 if(location.hash.length>4){fetch("/api/orders/"+location.hash.slice(1)).then(r=>r.ok?r.json():null).then(o=>o&&o.status&&show(o))}
 </script>

@@ -97,6 +97,7 @@ function header(d,v,sol){
   if(sol){
     const wl=()=>{try{return JSON.parse(localStorage.getItem("tc_watch")||"[]")}catch(e){return[]}},wb=el("button","btn pri");const upd=()=>{const on=wl().some(x=>x.mint===d.address);wb.textContent=on?"★ Watching":"☆ Watch";wb.className="btn pri"+(on?" on":"")};wb.onclick=()=>{let l=wl();l=l.some(x=>x.mint===d.address)?l.filter(x=>x.mint!==d.address):l.concat({mint:d.address});try{localStorage.setItem("tc_watch",JSON.stringify(l.slice(-30)))}catch(e){}upd()};upd();acts.append(wb)}
   const sh=el("button","btn","Copy link");sh.onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(location.href).then(()=>{sh.textContent="Copied";setTimeout(()=>sh.textContent="Copy link",1500)},()=>{})};acts.append(sh);
+  fetch("/api/price").then(r=>{if(r.ok){const u=el("a","btn","Update info");u.href="/pay?mint="+encodeURIComponent(d.address);acts.append(u)}}).catch(()=>{});
   ph.append(av,t,acts);return ph}
 function strip(v){
   if(v.price_usd==null)return null;const s=el("div","strip"),c=(k,val,sb)=>{const d=el("div");d.append(el("small",null,k),el("b",null,val));if(sb)d.append(el("i",null,sb));return d};

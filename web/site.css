@@ -42,3 +42,4 @@ footer span{flex-basis:100%}footer a{padding:0}
 .chip.Unverified::before,.chip.Unread::before{background:none;border:1.5px dashed currentColor}
 [hidden]{display:none}
 @media (max-width:640px){header{padding:0 14px;gap:10px;height:56px}header nav{display:none}.mark span{display:none}.page{padding:32px 16px 56px}.page h1{font-size:28px}.page .lede{font-size:17px}.tr{grid-template-columns:1fr;gap:4px}footer{padding:16px 14px}}
+.hcta{border:1px solid var(--accent);color:var(--accent)!important;border-radius:8px;padding:5px 10px}

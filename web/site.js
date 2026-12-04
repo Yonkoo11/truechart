@@ -16,7 +16,7 @@
       f.append(i,k,b);f.onsubmit=e=>{e.preventDefault();const v=i.value.trim();if(v)location.href="/coin/"+encodeURIComponent(v)};hd.append(f);
       document.addEventListener("keydown",e=>{if(e.key==="/"&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName)){e.preventDefault();i.focus()}});
     }
-    const n=document.createElement("nav");n.setAttribute("aria-label","Site");links.forEach(l=>n.append(mk(...l)));hd.append(n);
+    const n=document.createElement("nav");n.setAttribute("aria-label","Site");links.forEach(l=>n.append(mk(...l)));hd.append(n);fetch("/api/price").then(r=>{if(r.ok){const u=mk("/pay","Update token info");u.className="hcta";n.append(u)}}).catch(()=>{});
   }
   const ft=document.getElementById("ft");
   if(ft){const s=document.createElement("span");s.textContent="Verdicts combine chain reads and market data and are not financial advice. No flags means none of our checks fired, not that a coin is safe. Market data by Solana Tracker; second source: Data by CoinGecko API.";ft.append(s);links.forEach(l=>ft.append(mk(...l)))}
