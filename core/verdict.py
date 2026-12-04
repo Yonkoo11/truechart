@@ -1,4 +1,4 @@
-"""One-word verdict from a trust.check (Solana) or near_trust.check (NEAR) result. Rule is exploratory, see docs/backtest-prereg.md.
+"""One-word verdict from a trust.check (Solana) or near_trust.check (NEAR) result. Rule is exploratory, see ai/BACKTEST-PREREG.md.
 Solana: Risky = S_auth|S_ext|S_conc|S_hollow|S_cluster (S_cluster exploratory), Thin = S_thin|S_few, else Clear. NEAR: Risky = N_keys, else Unverified (pool depth and
 creator history are not read, so NEAR never gets Clear). Returns (word, short reason)."""
 import re
@@ -7,7 +7,7 @@ RISKY, THIN = {"S_auth", "S_ext", "S_conc", "S_hollow", "S_cluster"}, {"S_thin",
 WHY = {"S_auth": "authority still set", "S_ext": "token program extension lets someone move, block or tax tokens", "S_conc": "top 10 hold over half", "S_hollow": "volume far above liquidity", "S_cluster": "top holders funded by one wallet",
        "S_thin": "under 1 SOL in the pool", "S_few": "under 100 holders", "S_depth": "a small buy would move the price a lot"}
 SOL_MINT = re.compile(r"[1-9A-HJ-NP-Za-km-z]{32,44}")
-NEAR_ID = re.compile(r"[a-z0-9_.-]{2,64}")
+NEAR_ID = re.compile(r"(?=.{2,64}$)[a-z0-9]+(?:[-_.][a-z0-9]+)*")
 
 
 def chain_of(addr):
@@ -25,6 +25,8 @@ def solana(t):
     for c in codes:
         if c in RISKY:
             return "Risky", WHY[c]
+    if (t.get("holders") or {}).get("truncated"):  # over 3,000 holder accounts: we read an unordered part, and the backtest excluded these coins (ai/RUG-PREREG.md)
+        return "Unverified", "more than 3,000 holders, so only part of the holder list was read and concentration was not fully judged"
     if t.get("chain_only") and not any(c in RISKY for c in codes):
         thin = [WHY[c] for c in codes if c in THIN and c in WHY]
         un = (t.get("holders") or {}).get("pool_unidentified_pct") or 0

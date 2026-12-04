@@ -50,7 +50,7 @@ def wasm_exports(w):
     return []
 
 
-ACCOUNT = __import__("re").compile(r"[a-z0-9_.-]{2,64}")
+ACCOUNT = __import__("re").compile(r"(?=.{2,64}$)[a-z0-9]+(?:[-_.][a-z0-9]+)*")
 _CACHE = {}
 
 
