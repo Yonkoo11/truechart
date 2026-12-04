@@ -9,7 +9,9 @@ services:
       - www.truechartdex.com
     envVars:
       - {key: TC_TRUST_PROXY, value: "1"}   # Render's proxy appends the real client address as the last X-Forwarded-For entry (check with a live request)
-      - {key: TC_ORDERS, value: "off"}      # free disk is wiped on restart: no paid orders here
+      - {key: TC_ORDERS, value: "off"}      # free disk is wiped on restart: turn this off -> delete it only after TURSO_URL and TURSO_TOKEN are set (orders then live in the hosted database)
+      - {key: TURSO_URL, sync: false}
+      - {key: TURSO_TOKEN, sync: false}
       - {key: TC_LAZY, value: "1"}          # nothing is spent on wake-up until someone opens a list
       - {key: PORT, value: "8787"}
       - {key: HELIUS_API_KEY, sync: false}

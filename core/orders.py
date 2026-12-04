@@ -36,8 +36,12 @@ class _Conn(sqlite3.Connection):
 
 
 def db():
-    c = sqlite3.connect(DB, factory=_Conn)
-    c.row_factory = sqlite3.Row
+    if os.environ.get("TURSO_URL"):  # hosted database: the host's own disk is wiped on restart
+        import remote_db
+        c = remote_db.Conn(os.environ["TURSO_URL"], os.environ.get("TURSO_TOKEN", ""))
+    else:
+        c = sqlite3.connect(DB, factory=_Conn)
+        c.row_factory = sqlite3.Row
     c.execute("""CREATE TABLE IF NOT EXISTS orders(id TEXT PRIMARY KEY, mint TEXT NOT NULL, reference TEXT UNIQUE NOT NULL,
         amount_micro INTEGER NOT NULL, fields TEXT NOT NULL, status TEXT NOT NULL, created INTEGER NOT NULL, expires INTEGER NOT NULL,
         signature TEXT UNIQUE, payer TEXT, creator_wallet TEXT, paid_at INTEGER)""")
