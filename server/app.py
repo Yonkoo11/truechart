@@ -125,6 +125,11 @@ def _check_locked(addr, chain, record, ip):
     return out
 
 
+def orders_off():
+    """Paid orders are off when asked (TC_ORDERS=off), or on a host with a wiped disk (TC_REQUIRE_DB=1) until a hosted database is set."""
+    return os.environ.get("TC_ORDERS") == "off" or (os.environ.get("TC_REQUIRE_DB") == "1" and not os.environ.get("TURSO_URL"))
+
+
 class H(BaseHTTPRequestHandler):
     timeout = 15  # drop stalled connections
     def _send(self, code, body, ctype="application/json", cache="no-store"):
@@ -166,7 +171,7 @@ class H(BaseHTTPRequestHandler):
             return len(HITS[key]) > (cap or (READ_LIMIT if reads else LIMIT))
 
     def do_POST(self):
-        if os.environ.get("TC_ORDERS") == "off":  # a host with a disk that is wiped on restart must not take paid orders
+        if orders_off():  # a host with a disk that is wiped on restart must not take paid orders
             return self._send(404, {"error": "not found"})
         m = re.fullmatch(r"/api/orders/([0-9a-f]{16})/zec", self.path)
         if self.path != "/api/orders" and not m:
@@ -189,7 +194,7 @@ class H(BaseHTTPRequestHandler):
     def do_GET(self):
         p = self.path.split("?")[0]
         try:
-            if os.environ.get("TC_ORDERS") == "off" and p.startswith(("/api/orders/", "/api/profile/", "/api/price")):
+            if orders_off() and p.startswith(("/api/orders/", "/api/profile/", "/api/price")):
                 return self._send(404, {"error": "not found"})
             if p == "/healthz":  # for the host's uptime check: no vendor calls, so it costs nothing
                 at = listing.LIST.get("at")
