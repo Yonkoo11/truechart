@@ -47,6 +47,24 @@ class Orders(unittest.TestCase):
         CHAIN["sigs"].setdefault(o["reference"], []).append(sig)
         CHAIN["tx"][sig] = tx(o["reference"], amount, **kw)
 
+    def test_stranger_cannot_overwrite_the_creators_profile(self):
+        mint = b58.new_reference()
+        with orders.db() as c:
+            for oid, payer, cw, at, f in (("a1", PAYER, PAYER, 100, "creator"), ("a2", "Stranger1111", PAYER, 200, "stranger")):
+                c.execute("INSERT INTO orders(id,mint,reference,amount_micro,fields,status,created,expires,payer,creator_wallet,paid_at) VALUES(?,?,?,?,?,?,?,?,?,?,?)",
+                          (oid, mint, oid, 1, '{"twitter":"%s"}' % f, "paid", 1, 2, payer, cw, at))
+        p = orders.get_profile(mint)
+        self.assertEqual(p["fields"]["twitter"], "creator")
+        self.assertTrue(p["by_creator_wallet"])
+
+    def test_stranger_profile_shows_when_creator_never_paid(self):
+        mint = b58.new_reference()
+        with orders.db() as c:
+            c.execute("INSERT INTO orders(id,mint,reference,amount_micro,fields,status,created,expires,payer,creator_wallet,paid_at) VALUES(?,?,?,?,?,?,?,?,?,?,?)",
+                      ("b1", mint, "b1", 1, '{"twitter":"s"}', "paid", 1, 2, "Stranger1111", PAYER, 200))
+        p = orders.get_profile(mint)
+        self.assertEqual(p["fields"]["twitter"], "s"); self.assertFalse(p["by_creator_wallet"])
+
     def test_paid_order_settles_with_payer_and_creator_flag(self):
         o = self.order(); self.pay_order(o, "sigA")
         r = orders.check_order(o["id"])

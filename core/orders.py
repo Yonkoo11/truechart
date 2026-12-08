@@ -258,9 +258,10 @@ def check_order(oid):
 
 
 def get_profile(mint):
-    """Latest paid update for a mint, with who paid and whether that wallet is the creator wallet."""
+    """Latest paid update by the creator wallet; if the creator never paid, the latest by anyone (flagged as not the creator)."""
     with db() as c:
-        row = c.execute("SELECT * FROM orders WHERE mint=? AND status='paid' ORDER BY paid_at DESC LIMIT 1", (mint,)).fetchone()
+        row = c.execute("SELECT * FROM orders WHERE mint=? AND status='paid' "
+                        "ORDER BY (creator_wallet IS NOT NULL AND creator_wallet=payer) DESC, paid_at DESC LIMIT 1", (mint,)).fetchone()
     if row is None:
         return None
     return {"mint": mint, "fields": json.loads(row["fields"]), "paid_at": row["paid_at"], "set_by": row["payer"],

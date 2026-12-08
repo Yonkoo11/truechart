@@ -84,7 +84,7 @@ S_cluster                322     99.4%     97.8%-99.8%   22.6%
 | Load | Free host. One machine, 50 at a time, 500 requests per page: median 3.6 to 5.5 seconds, slowest 5% between 14 and 30 seconds, 3 to 7% of requests timing out or reset. Fine for one visitor, not for a crowd. | `scripts/loadtest.py` |
 | Pools of a type we cannot decode | Buy-quote check only, no chain read of the reserves. | `core/trust.py` |
 | NEAR | Risky or Unverified only. | `core/near_trust.py` |
-| Paid creator profiles | Off on the live site (the free host loses its disk on restart) and not safe to switch on: two known weaknesses, a payment can be pushed out of the scanned history by spam transfers, and any payer can overwrite a coin's public profile. | `core/orders.py` |
+| Paid creator profiles | Off on the live site until a hosted database is set. A stranger's paid update can no longer replace the creator wallet's (tested); the order scan reads the newest 500 transfers to the order's reference key, so more than 500 junk transfers inside one order's lifetime could still hide a real payment. Not run against real USDC yet. | `core/orders.py` |
 | Client address behind a proxy | `TC_TRUST_PROXY=1` reads the last `X-Forwarded-For` entry, which is right only when the proxy appends the real address. Left off by default. | `server/app.py` |
 | Tested with real traders | Not done. | none |
 
