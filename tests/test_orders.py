@@ -73,6 +73,7 @@ class Orders(unittest.TestCase):
                 c.execute("DELETE FROM orders WHERE status IN ('pending','expired')")  # earlier tests leave open orders in the shared database
                 c.execute(ins, ("old-expired", "r2", "expired"))     # scanned and expired: delete
                 c.execute(ins, ("swap-expired", "r3", "expired"))    # expired but has a swap: keep
+                c.execute("UPDATE orders SET expires=? WHERE id='swap-expired'", (int(time.time()) - 2 * 86400,))  # a day stale, inside the 7-day swap grace
                 c.execute("INSERT INTO swaps VALUES('swap-expired','dep','refund','{}','1','1',2,'x',1)")
                 c.execute("INSERT INTO orders(id,mint,reference,amount_micro,fields,status,created,expires,payer,paid_at) VALUES('paidold','m','r-paid',1,'{}','paid',1,2,'p',3)")
             orders.MAX_PENDING = 3
@@ -107,6 +108,7 @@ class Orders(unittest.TestCase):
             for i in ("stuck1", "stuck2", "free"):
                 c.execute(ins, (i, MINT, "ref-" + i, 11000000))
             c.execute(ins, ("withswap", MINT, "ref-withswap", 11000000))
+            c.execute("UPDATE orders SET expires=? WHERE id='withswap'", (int(time.time()) - 2 * 86400,))   # 2 days past expiry: inside the 7-day grace
             c.execute("INSERT INTO swaps VALUES('withswap','dep-ws','refund','{}','1','1',2,'x',1)")
         real, seen = orders.check_order, []
         def flaky(oid):
@@ -120,21 +122,41 @@ class Orders(unittest.TestCase):
                 self.order()
         finally:
             orders.check_order = real
-        self.assertNotIn("withswap", seen)    # an order with a swap is never expired by the sweep
+        self.assertNotIn("withswap", seen)    # an order with a swap is left alone until a week past expiry
         self.assertIn("free", seen)           # two stuck rows cannot block the rest forever
 
     def test_total_unpaid_rows_have_a_hard_ceiling(self):
-        old = orders.MAX_PENDING
+        old, recent = orders.MAX_PENDING, int(time.time()) - 3600
         try:
             with orders.db() as c:
                 c.execute("DELETE FROM orders WHERE status IN ('pending','expired')")
                 c.execute("DELETE FROM swaps")
-                for i in range(12):   # stale rows with a swap are neither swept nor deleted
-                    c.execute("INSERT INTO orders(id,mint,reference,amount_micro,fields,status,created,expires) VALUES(?,?,?,1,'{}','pending',1,2)", ("h%d" % i, MINT, "rh%d" % i))
-                    c.execute("INSERT INTO swaps VALUES(?,?,'refund','{}','1','1',2,'x',1)", ("h%d" % i, "dh%d" % i))
+                for i in range(12):   # expired an hour ago: not live, not yet swept or deleted
+                    c.execute("INSERT INTO orders(id,mint,reference,amount_micro,fields,status,created,expires) VALUES(?,?,?,1,'{}','pending',1,?)", ("h%d" % i, MINT, "rh%d" % i, recent))
             orders.MAX_PENDING = 1   # ceiling is 10 x this
             with self.assertRaises(orders.Bad):
                 self.order()
+        finally:
+            orders.MAX_PENDING = old
+
+    def test_swap_orders_a_week_past_expiry_are_reclaimed_and_do_not_lock_the_table(self):
+        old, now = orders.MAX_PENDING, int(time.time())
+        try:
+            with orders.db() as c:
+                c.execute("DELETE FROM orders WHERE status IN ('pending','expired')")
+                c.execute("DELETE FROM swaps")
+                for i in range(12):
+                    c.execute("INSERT INTO orders(id,mint,reference,amount_micro,fields,status,created,expires) VALUES(?,?,?,1,'{}','expired',1,?)", ("w%d" % i, MINT, "rw%d" % i, now - 8 * 86400))
+                    c.execute("INSERT INTO swaps VALUES(?,?,'refund','{}','1','1',2,'x',1)", ("w%d" % i, "dw%d" % i))
+                c.execute("INSERT INTO orders(id,mint,reference,amount_micro,fields,status,created,expires) VALUES('young','m','ry',1,'{}','expired',1,?)", (now - 2 * 86400,))
+                c.execute("INSERT INTO swaps VALUES('young','dy','refund','{}','1','1',2,'x',1)")
+            orders.MAX_PENDING = 1
+            self.order()   # must not be refused, and must reclaim the old swap rows
+            with orders.db() as c:
+                n = lambda t: c.execute("SELECT COUNT(*) AS n FROM %s" % t).fetchone()["n"]
+                self.assertEqual(c.execute("SELECT COUNT(*) AS n FROM orders WHERE id LIKE 'w%'").fetchone()["n"], 0)
+                self.assertEqual(c.execute("SELECT COUNT(*) AS n FROM swaps WHERE order_id LIKE 'w%'").fetchone()["n"], 0)
+                self.assertIsNotNone(c.execute("SELECT 1 FROM swaps WHERE order_id='young'").fetchone())   # inside the grace window: kept
         finally:
             orders.MAX_PENDING = old
 

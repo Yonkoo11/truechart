@@ -17,6 +17,7 @@ import trust
 PRICE_USDC = float(os.environ.get("TC_PRICE_USDC", "11"))
 TTL = int(os.environ.get("TC_TTL", "3600"))  # seconds an order stays payable; tests may lengthen it
 DB = os.environ.get("TC_DB", os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data", "orders.db"))
+SWAP_GRACE = 7 * 86400  # a swap order this long past expiry can no longer settle, so it can be swept and deleted
 MAX_PENDING = 2000  # open unpaid orders across all visitors; the hosted free database has a small row budget
 FIELDS = {"twitter": 120, "website": 200, "telegram": 120, "image": 300, "description": 280}
 URL_FIELDS = {"twitter", "website", "telegram", "image"}
@@ -86,9 +87,9 @@ def check_mint(mint):
 def _sweep(now, n=2):
     """Look at the oldest unpaid orders nobody has opened for a day: a payment made before expiry settles, the rest are marked expired
     (and deleted a day later). Two per new order keeps the table bounded without a background job. Picked at random so rows that keep
-    failing cannot starve the rest; orders with a swap are left alone (the swap may still be delivering)."""
+    failing cannot starve the rest; orders with a swap are left alone until a week past expiry (after that nothing can settle them)."""
     with db() as c:
-        ids = [r["id"] for r in c.execute("SELECT id FROM orders WHERE status='pending' AND expires < ? AND id NOT IN (SELECT order_id FROM swaps) ORDER BY RANDOM() LIMIT ?", (now - 86400, n)).fetchall()]
+        ids = [r["id"] for r in c.execute("SELECT id FROM orders WHERE status='pending' AND expires < ? AND (expires < ? OR id NOT IN (SELECT order_id FROM swaps)) ORDER BY RANDOM() LIMIT ?", (now - 86400, now - SWAP_GRACE, n)).fetchall()]
     for i in ids:
         try:
             check_order(i)
@@ -105,8 +106,9 @@ def create_order(mint, fields):
          "fields": fields, "status": "pending", "created": now, "expires": now + TTL}
     with db() as c:
         # only rows a complete chain scan already marked expired, with no swap attached; a stale "pending" row may hold a payment nobody has looked at yet
+        c.execute("DELETE FROM swaps WHERE order_id IN (SELECT id FROM orders WHERE status='expired' AND expires < ?)", (now - SWAP_GRACE,))
         c.execute("DELETE FROM orders WHERE status='expired' AND expires < ? AND id NOT IN (SELECT order_id FROM swaps)", (now - 86400,))
-        if c.execute("SELECT COUNT(*) AS n FROM orders WHERE status IN ('pending','expired')").fetchone()["n"] >= 10 * MAX_PENDING:
+        if c.execute("SELECT COUNT(*) AS n FROM orders WHERE status IN ('pending','expired') AND id NOT IN (SELECT order_id FROM swaps)").fetchone()["n"] >= 10 * MAX_PENDING:
             raise Bad("too many open orders right now, try again later")  # hard ceiling on unpaid rows, however old
         if c.execute("SELECT COUNT(*) AS n FROM orders WHERE status='pending' AND expires > ?", (now,)).fetchone()["n"] >= MAX_PENDING:
             raise Bad("too many open orders right now, try again later")
