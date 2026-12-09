@@ -99,6 +99,45 @@ class Orders(unittest.TestCase):
             self.assertIn(st("s-unpaid"), ("expired", "deleted"))  # complete scan found nothing: expired, and past a day old so already removed
             self.assertEqual(st("s-paid"), "paid")                # a payment made before expiry is found, not lost
 
+    def test_sweep_skips_swap_orders_and_is_not_starved_by_stuck_rows(self):
+        ins = "INSERT INTO orders(id,mint,reference,amount_micro,fields,status,created,expires) VALUES(?,?,?,?,'{}','pending',1,2)"
+        with orders.db() as c:
+            c.execute("DELETE FROM orders WHERE status IN ('pending','expired')")
+            c.execute("DELETE FROM swaps")
+            for i in ("stuck1", "stuck2", "free"):
+                c.execute(ins, (i, MINT, "ref-" + i, 11000000))
+            c.execute(ins, ("withswap", MINT, "ref-withswap", 11000000))
+            c.execute("INSERT INTO swaps VALUES('withswap','dep-ws','refund','{}','1','1',2,'x',1)")
+        real, seen = orders.check_order, []
+        def flaky(oid):
+            seen.append(oid)
+            if oid.startswith("stuck"):
+                raise RuntimeError("chain read failed")
+            return real(oid)
+        orders.check_order = flaky
+        try:
+            for _ in range(40):
+                self.order()
+        finally:
+            orders.check_order = real
+        self.assertNotIn("withswap", seen)    # an order with a swap is never expired by the sweep
+        self.assertIn("free", seen)           # two stuck rows cannot block the rest forever
+
+    def test_total_unpaid_rows_have_a_hard_ceiling(self):
+        old = orders.MAX_PENDING
+        try:
+            with orders.db() as c:
+                c.execute("DELETE FROM orders WHERE status IN ('pending','expired')")
+                c.execute("DELETE FROM swaps")
+                for i in range(12):   # stale rows with a swap are neither swept nor deleted
+                    c.execute("INSERT INTO orders(id,mint,reference,amount_micro,fields,status,created,expires) VALUES(?,?,?,1,'{}','pending',1,2)", ("h%d" % i, MINT, "rh%d" % i))
+                    c.execute("INSERT INTO swaps VALUES(?,?,'refund','{}','1','1',2,'x',1)", ("h%d" % i, "dh%d" % i))
+            orders.MAX_PENDING = 1   # ceiling is 10 x this
+            with self.assertRaises(orders.Bad):
+                self.order()
+        finally:
+            orders.MAX_PENDING = old
+
     def test_paid_order_settles_with_payer_and_creator_flag(self):
         o = self.order(); self.pay_order(o, "sigA")
         r = orders.check_order(o["id"])

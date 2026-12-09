@@ -85,9 +85,10 @@ def check_mint(mint):
 
 def _sweep(now, n=2):
     """Look at the oldest unpaid orders nobody has opened for a day: a payment made before expiry settles, the rest are marked expired
-    (and deleted a day later). Two per new order keeps the table bounded without a background job."""
+    (and deleted a day later). Two per new order keeps the table bounded without a background job. Picked at random so rows that keep
+    failing cannot starve the rest; orders with a swap are left alone (the swap may still be delivering)."""
     with db() as c:
-        ids = [r["id"] for r in c.execute("SELECT id FROM orders WHERE status='pending' AND expires < ? ORDER BY expires LIMIT ?", (now - 86400, n)).fetchall()]
+        ids = [r["id"] for r in c.execute("SELECT id FROM orders WHERE status='pending' AND expires < ? AND id NOT IN (SELECT order_id FROM swaps) ORDER BY RANDOM() LIMIT ?", (now - 86400, n)).fetchall()]
     for i in ids:
         try:
             check_order(i)
@@ -105,6 +106,8 @@ def create_order(mint, fields):
     with db() as c:
         # only rows a complete chain scan already marked expired, with no swap attached; a stale "pending" row may hold a payment nobody has looked at yet
         c.execute("DELETE FROM orders WHERE status='expired' AND expires < ? AND id NOT IN (SELECT order_id FROM swaps)", (now - 86400,))
+        if c.execute("SELECT COUNT(*) AS n FROM orders WHERE status IN ('pending','expired')").fetchone()["n"] >= 10 * MAX_PENDING:
+            raise Bad("too many open orders right now, try again later")  # hard ceiling on unpaid rows, however old
         if c.execute("SELECT COUNT(*) AS n FROM orders WHERE status='pending' AND expires > ?", (now,)).fetchone()["n"] >= MAX_PENDING:
             raise Bad("too many open orders right now, try again later")
         c.execute("INSERT INTO orders(id,mint,reference,amount_micro,fields,status,created,expires) VALUES(?,?,?,?,?,?,?,?)",
