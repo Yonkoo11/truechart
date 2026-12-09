@@ -317,6 +317,20 @@ class ZecRail(unittest.TestCase):
         finally:
             orders.MAX_OPEN_SWAPS = old
 
+    def test_total_swap_rows_have_a_hard_ceiling_even_when_expired(self):
+        old = orders.MAX_OPEN_SWAPS
+        try:
+            orders.MAX_OPEN_SWAPS = 1   # live cap 1, hard ceiling 10 rows in total
+            with orders.db() as c:
+                c.execute("DELETE FROM swaps")
+                for i in range(10):   # expired an hour ago: not live, not yet swept (grace is a week)
+                    c.execute("INSERT INTO orders(id,mint,reference,amount_micro,fields,status,created,expires) VALUES(?,?,?,1,'{}','expired',1,?)", ("t%d" % i, MINT, "rt%d" % i, int(time.time()) - 3600))
+                    c.execute("INSERT INTO swaps VALUES(?,?,'refund','{}','1','1',2,'x',1)", ("t%d" % i, "dt%d" % i))
+            with self.assertRaises(orders.Bad):
+                orders.start_zec(self.order()["id"], ZEC_ADDR)
+        finally:
+            orders.MAX_OPEN_SWAPS = old
+
     def test_bad_refund_address_never_reaches_the_service(self):
         o = self.order()
         orders.intents.quote = self._q  # real quote function: it must refuse before any network call
