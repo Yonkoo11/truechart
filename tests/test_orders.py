@@ -65,6 +65,24 @@ class Orders(unittest.TestCase):
         p = orders.get_profile(mint)
         self.assertEqual(p["fields"]["twitter"], "s"); self.assertFalse(p["by_creator_wallet"])
 
+    def test_open_orders_are_capped_and_old_expired_ones_are_deleted(self):
+        old = orders.MAX_PENDING
+        try:
+            with orders.db() as c:
+                c.execute("DELETE FROM orders WHERE status IN ('pending','expired')")  # earlier tests leave open orders in the shared database
+                c.execute("INSERT INTO orders(id,mint,reference,amount_micro,fields,status,created,expires) VALUES('old','m','r-old',1,'{}','pending',1,2)")
+                c.execute("INSERT INTO orders(id,mint,reference,amount_micro,fields,status,created,expires,payer,paid_at) VALUES('paidold','m','r-paid',1,'{}','paid',1,2,'p',3)")
+            orders.MAX_PENDING = 3
+            for _ in range(3):
+                self.order()
+            with orders.db() as c:
+                self.assertIsNone(c.execute("SELECT 1 FROM orders WHERE id='old'").fetchone())      # stale pending row pruned
+                self.assertIsNotNone(c.execute("SELECT 1 FROM orders WHERE id='paidold'").fetchone())  # paid rows are never pruned
+            with self.assertRaises(orders.Bad):
+                self.order()
+        finally:
+            orders.MAX_PENDING = old
+
     def test_paid_order_settles_with_payer_and_creator_flag(self):
         o = self.order(); self.pay_order(o, "sigA")
         r = orders.check_order(o["id"])

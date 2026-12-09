@@ -17,6 +17,7 @@ import trust
 PRICE_USDC = float(os.environ.get("TC_PRICE_USDC", "11"))
 TTL = int(os.environ.get("TC_TTL", "3600"))  # seconds an order stays payable; tests may lengthen it
 DB = os.environ.get("TC_DB", os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data", "orders.db"))
+MAX_PENDING = 2000  # open unpaid orders across all visitors; the hosted free database has a small row budget
 FIELDS = {"twitter": 120, "website": 200, "telegram": 120, "image": 300, "description": 280}
 URL_FIELDS = {"twitter", "website", "telegram", "image"}
 TWITTER = re.compile(r"^https://(x|twitter)\.com/[A-Za-z0-9_]{1,15}/?$")
@@ -89,6 +90,9 @@ def create_order(mint, fields):
     o = {"id": uuid.uuid4().hex[:16], "mint": mint, "reference": b58.new_reference(), "amount_micro": round(PRICE_USDC * 10**6),
          "fields": fields, "status": "pending", "created": now, "expires": now + TTL}
     with db() as c:
+        c.execute("DELETE FROM orders WHERE status IN ('pending','expired') AND expires < ?", (now - 86400,))  # never-paid rows older than a day
+        if c.execute("SELECT COUNT(*) AS n FROM orders WHERE status='pending'").fetchone()["n"] >= MAX_PENDING:
+            raise Bad("too many open orders right now, try again later")
         c.execute("INSERT INTO orders(id,mint,reference,amount_micro,fields,status,created,expires) VALUES(?,?,?,?,?,?,?,?)",
                   (o["id"], mint, o["reference"], o["amount_micro"], json.dumps(fields), "pending", now, o["expires"]))
     return public(o)
