@@ -65,19 +65,23 @@ class Orders(unittest.TestCase):
         p = orders.get_profile(mint)
         self.assertEqual(p["fields"]["twitter"], "s"); self.assertFalse(p["by_creator_wallet"])
 
-    def test_open_orders_are_capped_and_old_expired_ones_are_deleted(self):
+    def test_open_orders_are_capped_and_only_scanned_expired_ones_are_deleted(self):
         old = orders.MAX_PENDING
+        ins = "INSERT INTO orders(id,mint,reference,amount_micro,fields,status,created,expires) VALUES(?,'m',?,1,'{}',?,1,2)"
         try:
             with orders.db() as c:
                 c.execute("DELETE FROM orders WHERE status IN ('pending','expired')")  # earlier tests leave open orders in the shared database
-                c.execute("INSERT INTO orders(id,mint,reference,amount_micro,fields,status,created,expires) VALUES('old','m','r-old',1,'{}','pending',1,2)")
+                c.execute(ins, ("stale-pending", "r1", "pending"))   # unpaid-looking but never scanned: may hold a payment, keep
+                c.execute(ins, ("old-expired", "r2", "expired"))     # scanned and expired: delete
+                c.execute(ins, ("swap-expired", "r3", "expired"))    # expired but has a swap: keep
+                c.execute("INSERT INTO swaps VALUES('swap-expired','dep','refund','{}','1','1',2,'x',1)")
                 c.execute("INSERT INTO orders(id,mint,reference,amount_micro,fields,status,created,expires,payer,paid_at) VALUES('paidold','m','r-paid',1,'{}','paid',1,2,'p',3)")
             orders.MAX_PENDING = 3
-            for _ in range(3):
+            for _ in range(3):   # the stale pending row has expired, so it must not use up the cap
                 self.order()
             with orders.db() as c:
-                self.assertIsNone(c.execute("SELECT 1 FROM orders WHERE id='old'").fetchone())      # stale pending row pruned
-                self.assertIsNotNone(c.execute("SELECT 1 FROM orders WHERE id='paidold'").fetchone())  # paid rows are never pruned
+                has = lambda i: c.execute("SELECT 1 FROM orders WHERE id=?", (i,)).fetchone() is not None
+                self.assertTrue(has("stale-pending")); self.assertFalse(has("old-expired")); self.assertTrue(has("paidold")); self.assertTrue(has("swap-expired"))
             with self.assertRaises(orders.Bad):
                 self.order()
         finally:

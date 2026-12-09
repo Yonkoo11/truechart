@@ -90,8 +90,9 @@ def create_order(mint, fields):
     o = {"id": uuid.uuid4().hex[:16], "mint": mint, "reference": b58.new_reference(), "amount_micro": round(PRICE_USDC * 10**6),
          "fields": fields, "status": "pending", "created": now, "expires": now + TTL}
     with db() as c:
-        c.execute("DELETE FROM orders WHERE status IN ('pending','expired') AND expires < ?", (now - 86400,))  # never-paid rows older than a day
-        if c.execute("SELECT COUNT(*) AS n FROM orders WHERE status='pending'").fetchone()["n"] >= MAX_PENDING:
+        # only rows a complete chain scan already marked expired, with no swap attached; a stale "pending" row may hold a payment nobody has looked at yet
+        c.execute("DELETE FROM orders WHERE status='expired' AND expires < ? AND id NOT IN (SELECT order_id FROM swaps)", (now - 86400,))
+        if c.execute("SELECT COUNT(*) AS n FROM orders WHERE status='pending' AND expires > ?", (now,)).fetchone()["n"] >= MAX_PENDING:
             raise Bad("too many open orders right now, try again later")
         c.execute("INSERT INTO orders(id,mint,reference,amount_micro,fields,status,created,expires) VALUES(?,?,?,?,?,?,?,?)",
                   (o["id"], mint, o["reference"], o["amount_micro"], json.dumps(fields), "pending", now, o["expires"]))
