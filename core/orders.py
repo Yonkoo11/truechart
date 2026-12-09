@@ -17,6 +17,7 @@ import trust
 PRICE_USDC = float(os.environ.get("TC_PRICE_USDC", "11"))
 TTL = int(os.environ.get("TC_TTL", "3600"))  # seconds an order stays payable; tests may lengthen it
 DB = os.environ.get("TC_DB", os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data", "orders.db"))
+MAX_OPEN_SWAPS = 1000  # swaps on unpaid orders; a separate budget so a full swap table cannot block USDC orders
 SWAP_GRACE = 7 * 86400  # a swap order this long past expiry can no longer settle, so it can be swept and deleted
 MAX_PENDING = 2000  # open unpaid orders across all visitors; the hosted free database has a small row budget
 FIELDS = {"twitter": 120, "website": 200, "telegram": 120, "image": 300, "description": 280}
@@ -149,6 +150,8 @@ def start_zec(oid, refund_to):
             raise Bad("this order is no longer payable")
         if c.execute("SELECT 1 FROM swaps WHERE order_id=?", (oid,)).fetchone():
             return {**public(dict(row)), "swap": _swap_view(c, oid)}
+        if c.execute("SELECT COUNT(*) AS n FROM swaps s JOIN orders o ON o.id=s.order_id WHERE o.status IN ('pending','expired')").fetchone()["n"] >= MAX_OPEN_SWAPS:
+            raise Bad("too many ZEC payments in progress right now, pay with USDC or try again later")  # before the swap service is asked
         try:
             q = intents.quote(row["amount_micro"], (refund_to or "").strip(), pay.RECEIVER, time.time() + 3600)
         except intents.IntentsError as e:

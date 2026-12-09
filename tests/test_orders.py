@@ -285,6 +285,24 @@ class ZecRail(unittest.TestCase):
         self.assertEqual(a["swap"]["send_zec"], "0.01555000")
         self.assertGreater(a["expires"], o["expires"])
 
+    def test_open_swaps_have_their_own_ceiling_and_usdc_orders_still_work(self):
+        old = orders.MAX_OPEN_SWAPS
+        try:
+            orders.MAX_OPEN_SWAPS = 2
+            with orders.db() as c:
+                c.execute("DELETE FROM swaps")
+            for i in range(2):   # two swaps already open on unpaid orders (the fake service hands out one deposit address, so seed them directly)
+                oid = self.order()["id"]
+                with orders.db() as c:
+                    c.execute("INSERT INTO swaps VALUES(?,?,'refund','{}','1','1',2,'PENDING_DEPOSIT',1)", (oid, "seed-dep-%d" % i))
+            before = self.calls["quote"]
+            third = self.order()                     # a plain USDC order is not blocked
+            with self.assertRaises(orders.Bad):
+                orders.start_zec(third["id"], ZEC_ADDR)
+            self.assertEqual(self.calls["quote"], before)   # refused before the service was asked
+        finally:
+            orders.MAX_OPEN_SWAPS = old
+
     def test_bad_refund_address_never_reaches_the_service(self):
         o = self.order()
         orders.intents.quote = self._q  # real quote function: it must refuse before any network call
