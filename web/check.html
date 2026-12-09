@@ -13,7 +13,7 @@
 .addr{display:flex;gap:8px;align-items:center;margin-top:6px;font:12px var(--mono);color:var(--mute);flex-wrap:wrap}
 .addr button,.btn{height:30px;padding:0 11px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:600 12px var(--sans);border-radius:8px;cursor:pointer}
 .addr button:hover,.btn:hover{border-color:var(--mute)}.btn.pri{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}.btn.pri:hover{filter:brightness(1.08)}.btn.pri.on{background:none;color:var(--thin);border-color:var(--thin)}
-.ph .acts{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}.soc{display:flex;gap:6px}.soc a{height:30px;padding:0 10px;display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:8px;font:600 12px var(--sans);color:var(--mute);text-decoration:none}.soc a:hover{color:var(--ink);border-color:var(--mute)}
+.ph .acts{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}.soc{display:flex;gap:6px}.prof{margin-top:8px;max-width:520px}.prof p{margin:0 0 4px;font:13px var(--sans);color:var(--ink)}.prof small{font:11px var(--sans);color:var(--mute)}.soc a{height:30px;padding:0 10px;display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:8px;font:600 12px var(--sans);color:var(--mute);text-decoration:none}.soc a:hover{color:var(--ink);border-color:var(--mute)}
 .strip{display:grid;grid-template-columns:repeat(7,1fr);margin-top:20px;border:1px solid var(--line);border-radius:12px;background:var(--panel);overflow:hidden}
 .strip div{padding:12px 16px;border-right:1px solid var(--line);min-width:0}.strip div:last-child{border-right:0}
 .strip small,.k{display:block;font:600 11px var(--sans);color:var(--mute);text-transform:uppercase;letter-spacing:.07em}
@@ -98,6 +98,12 @@ function header(d,v,sol){
     const wl=()=>{try{return JSON.parse(localStorage.getItem("tc_watch")||"[]")}catch(e){return[]}},wb=el("button","btn pri");const upd=()=>{const on=wl().some(x=>x.mint===d.address);wb.textContent=on?"★ Watching":"☆ Watch";wb.className="btn pri"+(on?" on":"")};wb.onclick=()=>{let l=wl();l=l.some(x=>x.mint===d.address)?l.filter(x=>x.mint!==d.address):l.concat({mint:d.address});try{localStorage.setItem("tc_watch",JSON.stringify(l.slice(-30)))}catch(e){}upd()};upd();acts.append(wb)}
   const sh=el("button","btn","Copy link");sh.onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(location.href).then(()=>{sh.textContent="Copied";setTimeout(()=>sh.textContent="Copy link",1500)},()=>{})};acts.append(sh);
   fetch("/api/price").then(r=>{if(r.ok){const u=el("a","btn","Update info");u.href="/pay?mint="+encodeURIComponent(d.address);acts.append(u)}}).catch(()=>{});
+  if(sol)fetch("/api/profile/"+encodeURIComponent(d.address)).then(r=>r.ok?r.json():null).then(p=>{
+    if(!p||!p.fields)return;const f=p.fields,n=el("div","prof");
+    if(f.description)n.append(el("p",null,f.description));
+    [["twitter","X"],["website","Website"],["telegram","Telegram"]].forEach(([k,l])=>{if(f[k]&&!soc.querySelector('a[href="'+CSS.escape(f[k])+'"]')){const a=el("a",null,l);a.href=f[k];a.target="_blank";a.rel="noopener noreferrer nofollow";soc.append(a);if(!soc.parentNode)acts.prepend(soc)}});
+    if(f.image&&!v.image){const im=new Image();im.alt="";im.onload=()=>{if(im.naturalWidth>1)av.replaceWith(im)};im.src=f.image}
+    n.append(el("small",null,p.by_creator_wallet?"Paid update from the creator wallet":"Paid update from a wallet that is not the creator. Treat as unverified."));t.append(n)}).catch(()=>{});
   ph.append(av,t,acts);return ph}
 function strip(v){
   if(v.price_usd==null)return null;const s=el("div","strip"),c=(k,val,sb)=>{const d=el("div");d.append(el("small",null,k),el("b",null,val));if(sb)d.append(el("i",null,sb));return d};
