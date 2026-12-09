@@ -83,10 +83,23 @@ def check_mint(mint):
         raise Bad("that address is not a token mint")
 
 
+def _sweep(now, n=2):
+    """Look at the oldest unpaid orders nobody has opened for a day: a payment made before expiry settles, the rest are marked expired
+    (and deleted a day later). Two per new order keeps the table bounded without a background job."""
+    with db() as c:
+        ids = [r["id"] for r in c.execute("SELECT id FROM orders WHERE status='pending' AND expires < ? ORDER BY expires LIMIT ?", (now - 86400, n)).fetchall()]
+    for i in ids:
+        try:
+            check_order(i)
+        except Exception:
+            pass  # a chain read failing must not stop a new order; the row is looked at again next time
+
+
 def create_order(mint, fields):
     check_mint(mint)
     fields = clean_fields(fields)
     now = int(time.time())
+    _sweep(now)
     o = {"id": uuid.uuid4().hex[:16], "mint": mint, "reference": b58.new_reference(), "amount_micro": round(PRICE_USDC * 10**6),
          "fields": fields, "status": "pending", "created": now, "expires": now + TTL}
     with db() as c:

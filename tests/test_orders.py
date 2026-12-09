@@ -71,7 +71,6 @@ class Orders(unittest.TestCase):
         try:
             with orders.db() as c:
                 c.execute("DELETE FROM orders WHERE status IN ('pending','expired')")  # earlier tests leave open orders in the shared database
-                c.execute(ins, ("stale-pending", "r1", "pending"))   # unpaid-looking but never scanned: may hold a payment, keep
                 c.execute(ins, ("old-expired", "r2", "expired"))     # scanned and expired: delete
                 c.execute(ins, ("swap-expired", "r3", "expired"))    # expired but has a swap: keep
                 c.execute("INSERT INTO swaps VALUES('swap-expired','dep','refund','{}','1','1',2,'x',1)")
@@ -81,11 +80,24 @@ class Orders(unittest.TestCase):
                 self.order()
             with orders.db() as c:
                 has = lambda i: c.execute("SELECT 1 FROM orders WHERE id=?", (i,)).fetchone() is not None
-                self.assertTrue(has("stale-pending")); self.assertFalse(has("old-expired")); self.assertTrue(has("paidold")); self.assertTrue(has("swap-expired"))
+                self.assertFalse(has("old-expired")); self.assertTrue(has("paidold")); self.assertTrue(has("swap-expired"))
             with self.assertRaises(orders.Bad):
                 self.order()
         finally:
             orders.MAX_PENDING = old
+
+    def test_creating_an_order_settles_or_expires_stale_unpaid_ones(self):
+        ins = "INSERT INTO orders(id,mint,reference,amount_micro,fields,status,created,expires) VALUES(?,?,?,?,?,'pending',1,2)"
+        with orders.db() as c:
+            c.execute("DELETE FROM orders WHERE status IN ('pending','expired')")
+            c.execute(ins, ("s-unpaid", MINT, "ref-unpaid", 11000000, "{}"))
+            c.execute(ins, ("s-paid", MINT, "ref-paid", 11000000, "{}"))
+        CHAIN["sigs"]["ref-paid"] = ["sigS"]; CHAIN["tx"]["sigS"] = tx("ref-paid", 11.0, when=1)  # paid before it expired, never looked at since
+        self.order()
+        with orders.db() as c:
+            st = lambda i: (c.execute("SELECT status FROM orders WHERE id=?", (i,)).fetchone() or {"status": "deleted"})["status"]
+            self.assertIn(st("s-unpaid"), ("expired", "deleted"))  # complete scan found nothing: expired, and past a day old so already removed
+            self.assertEqual(st("s-paid"), "paid")                # a payment made before expiry is found, not lost
 
     def test_paid_order_settles_with_payer_and_creator_flag(self):
         o = self.order(); self.pay_order(o, "sigA")
