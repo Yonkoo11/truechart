@@ -154,7 +154,7 @@ class H(BaseHTTPRequestHandler):
                 a = a.ipv4_mapped or ipaddress.ip_network(f"{a}/64", strict=False).network_address
             return str(a)
         except ValueError:
-            return ip[:45]
+            return self.client_address[0]  # a forwarded value that is not an address must not become its own visitor
 
     def _limited(self, reads=False, cap=None):
         key, now = (self._ip(), reads), time.time()
