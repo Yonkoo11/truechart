@@ -331,6 +331,19 @@ class ZecRail(unittest.TestCase):
         finally:
             orders.MAX_OPEN_SWAPS = old
 
+    def test_swaps_on_paid_orders_never_count_toward_the_ceiling(self):
+        old = orders.MAX_OPEN_SWAPS
+        try:
+            orders.MAX_OPEN_SWAPS = 1   # hard ceiling 10
+            with orders.db() as c:
+                c.execute("DELETE FROM swaps")
+                for i in range(12):   # a year of successful ZEC payments: kept forever
+                    c.execute("INSERT INTO orders(id,mint,reference,amount_micro,fields,status,created,expires,payer,paid_at) VALUES(?,?,?,1,'{}','paid',1,2,'p',3)", ("pd%d" % i, MINT, "rpd%d" % i))
+                    c.execute("INSERT INTO swaps VALUES(?,?,'refund','{}','1','1',2,'DONE',1)", ("pd%d" % i, "dpd%d" % i))
+            self.assertIsNotNone(orders.start_zec(self.order()["id"], ZEC_ADDR)["swap"])
+        finally:
+            orders.MAX_OPEN_SWAPS = old
+
     def test_bad_refund_address_never_reaches_the_service(self):
         o = self.order()
         orders.intents.quote = self._q  # real quote function: it must refuse before any network call

@@ -150,8 +150,8 @@ def start_zec(oid, refund_to):
             raise Bad("this order is no longer payable")
         if c.execute("SELECT 1 FROM swaps WHERE order_id=?", (oid,)).fetchone():
             return {**public(dict(row)), "swap": _swap_view(c, oid)}
-        if c.execute("SELECT COUNT(*) AS n FROM swaps").fetchone()["n"] >= 10 * MAX_OPEN_SWAPS:
-            raise Bad("too many ZEC payments in progress right now, pay with USDC or try again later")  # hard ceiling on swap rows, live or not
+        if c.execute("SELECT COUNT(*) AS n FROM swaps s JOIN orders o ON o.id=s.order_id WHERE o.status!='paid'").fetchone()["n"] >= 10 * MAX_OPEN_SWAPS:
+            raise Bad("too many ZEC payments in progress right now, pay with USDC or try again later")  # hard ceiling on unpaid swap rows, live or not (paid ones are kept for good and never count)
         if c.execute("SELECT COUNT(*) AS n FROM swaps s JOIN orders o ON o.id=s.order_id WHERE o.status='pending' AND o.expires > ?", (int(time.time()),)).fetchone()["n"] >= MAX_OPEN_SWAPS:
             raise Bad("too many ZEC payments in progress right now, pay with USDC or try again later")  # before the swap service is asked
         try:
