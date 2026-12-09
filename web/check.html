@@ -101,8 +101,9 @@ function header(d,v,sol){
   if(sol)fetch("/api/profile/"+encodeURIComponent(d.address)).then(r=>r.ok?r.json():null).then(p=>{
     if(!p||!p.fields)return;const f=p.fields,n=el("div","prof");
     if(f.description)n.append(el("p",null,f.description));
-    [["twitter","X"],["website","Website"],["telegram","Telegram"]].forEach(([k,l])=>{if(f[k]&&!soc.querySelector('a[href="'+CSS.escape(f[k])+'"]')){const a=el("a",null,l);a.href=f[k];a.target="_blank";a.rel="noopener noreferrer nofollow";soc.append(a);if(!soc.parentNode)acts.prepend(soc)}});
-    if(f.image&&!v.image){const im=new Image();im.alt="";im.onload=()=>{if(im.naturalWidth>1)av.replaceWith(im)};im.src=f.image}
+    const safe=u=>{try{const x=new URL(u);return x.protocol==="https:"?x.href:null}catch(e){return null}};
+    [["twitter","X"],["website","Website"],["telegram","Telegram"]].forEach(([k,l])=>{const h=safe(f[k]);if(h&&!Array.from(soc.children).some(x=>x.href===h)){const a=el("a",null,l);a.href=h;a.target="_blank";a.rel="noopener noreferrer nofollow";soc.append(a);if(!soc.parentNode)acts.prepend(soc)}});
+    const img=safe(f.image);if(img&&!v.image){const im=new Image();im.alt="";im.onload=()=>{if(im.naturalWidth>1)av.replaceWith(im)};im.src=img}
     n.append(el("small",null,p.by_creator_wallet?"Paid update from the creator wallet":"Paid update from a wallet that is not the creator. Treat as unverified."));t.append(n)}).catch(()=>{});
   ph.append(av,t,acts);return ph}
 function strip(v){
