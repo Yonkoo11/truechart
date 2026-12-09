@@ -42,6 +42,7 @@ th.c1,th.c2{z-index:4}tr.r:hover .c1,tr.r:hover .c2{background:var(--panel)}
 .sk td div{height:12px;border-radius:6px;background:var(--raise);animation:p 1.2s ease-in-out infinite;margin-left:auto}.sk td.c2 div{margin-left:0;width:60%}
 @keyframes p{50%{opacity:.45}}
 .note{padding:16px 20px 40px;font:13px/1.6 var(--sans);color:var(--mute);max-width:70em}
+td.na{color:var(--line)}
 .empty{padding:48px 20px;color:var(--mute);text-align:center}
 @media (max-width:600px){table{min-width:700px}.vd small{-webkit-line-clamp:3;max-width:104px}.vd{min-width:112px}.c1{width:44px;min-width:44px}.c2{left:44px;width:132px;min-width:132px;max-width:132px}.rk span{display:none}th:nth-child(7),td:nth-child(7),th:nth-child(9),td:nth-child(9),th:nth-child(13),td:nth-child(13),th:nth-child(14),td:nth-child(14){display:none}}
 @media (max-width:900px){.stats div{padding:10px 14px}.bar{padding:10px 14px}.note{padding:14px 14px 32px}.c2{width:170px;min-width:170px;max-width:170px}.c1{width:62px;min-width:62px}.c2{left:62px}.live{margin-left:0;width:100%}}
@@ -98,7 +99,7 @@ function draw(){
     const vd=el("td","vd"),ch=el("span","chip "+r.verdict,word(r.verdict));if(r.why)ch.title=r.why[0].toUpperCase()+r.why.slice(1);vd.append(ch);if(r.why&&r.verdict!=="Clear")vd.append(el("small",null,r.why[0].toUpperCase()+r.why.slice(1)));
     const cell=x=>{const d=el("td");d.append(x);return d},t=(x)=>el("td",null,x);
     const cells=[c1,c2,vd,t(r.liquidity>0?px(r.price):"no pool"),t(age(r.age_s)),t(usd(r.mcap))];
-    COLS.forEach(([k,,w])=>cells.push(r.age_s!=null&&r.age_s<w?t(""):cell(chg(r[k]))));
+    COLS.forEach(([k,,w])=>cells.push(r.age_s!=null&&r.age_s<w?Object.assign(t("·"),{className:"na",title:"Too new for this window"}):cell(chg(r[k]))));
     cells.push(t(usd(r.volume)),t(usd(r.liquidity)),t(r.holders?num(r.holders):"–"),t(r.txns?num(r.txns):"–"),t(r.bundle_pct==null?"–":r.bundle_pct.toFixed(r.bundle_pct<10?1:0)+"%"));
     if(r.bundle_pct>=20)cells[cells.length-1].className="Thin";
     tr.append(...cells);body.append(tr)});
